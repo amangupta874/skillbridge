@@ -5,7 +5,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] Day 1 setup, repo, database, migration, seed, CI (plan D1)
 - [x] 2 auth backend (plan D2)                          - [x] 3 test helpers, lookups, skills (plan D3 backend)
 - [x] 4 users backend (plan D4 backend)                 - [x] 5 profile backend (plan D5 backend)
-- [x] 6 deploy database + API (plan D6; done 2026-11-14) - [x] 7 backend self-review (2026-11-29; peer review still needs Person B)
+- [x] 6 deploy database + API (plan D6; done 2026-11-14) - [x] 7 backend review of Person B's PR #34 (2026-11-29)
 - [x] 8 projects backend (plan D8)                      - [x] 9 applications backend (plan D11)
 - [x] 10 decide + row lock + concurrency test (plan D12)- [x] 11 exchanges backend (plan D15)
 - [x] 12 matching backend (plan D17)                    - [x] 13 notifications backend (plan D19 backend)
@@ -20,7 +20,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] D23 feedback review — no teacher feedback was supplied in this session or recorded in the project; there were no feedback changes to apply.
 - [x] D24 security review — reviewed endpoint validation, authorization, parameterized raw SQL, logging, and the security tests; `npm audit --omit=dev` still reports 6 vulnerabilities (4 high, 2 moderate), all requiring the pinned Prisma 6 / React Router 6 stack to move to major versions. Details are in `docs/security-notes.md`.
 - [x] D25 server code tour and viva prep — `docs/CODE_TOUR.md` covers all server modules, design decisions, and defence questions, including analytics.
-- [ ] D26 explain modules to Person B — the code-tour and questions are prepared; a live discussion with the other student has not happened here.
+- [ ] D26 explain modules and practise viva questions with Person B — a written backend walkthrough and four key viva topics were sent to Person B on PR #34; a live practice session still needs their participation.
 - [x] D27 backend rehearsal 1 — covered by the recorded live API workflow regression on 2026-11-26.
 - [x] D28 redeploy and release candidate — Render runs the merged backend commit; annotated tag `v1.0.0-rc` was pushed to current main on 2026-11-29. The existing `v1.0.0` tag was preserved.
 - [x] D29 backend rehearsal 2 and fresh clone — fresh GitHub clone on 2026-11-29 followed the README setup using `skillbridge_fresh` and `skillbridge_fresh_test`; migrations, seed, and `npm run verify` passed (177 server tests, 103 client tests). Live health returned 200 and unauthenticated analytics returned 401.
@@ -42,7 +42,9 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - Reviewed backend-owned tasks across `docs/10_DAILY_PLAN.md` and `docs/11_TEAM_SCHEDULE.md` against the route modules, integration tests, deploy state, current CI, demo script, and code tour.
 - Fresh clone from GitHub completed the README steps using throwaway local databases `skillbridge_fresh` and `skillbridge_fresh_test`. `npm ci`, Prisma generate, dev/test migrations, catalogue seed, and `npm run verify` all worked. Verification passed with 177 server tests, 103 client tests, lint, and build. Prisma printed its legacy package.json configuration warning; npm repeated the six audited dependency advisories; ESLint printed its package deprecation warning.
 - Targeted Git history scan found zero private-key PEM, AWS, GitHub, Slack, Google, or Stripe live key patterns. This scan does not cover every possible secret format.
+- Cross-reviewed Person B's client code-tour PR #34 against the client source and posted a correction for the retry-default statement; the client-owned doc change remains with Person B. Sent the backend walkthrough and viva topics on the same PR.
 - No production dump was created because only local development database credentials are configured here. The live API and its health endpoint were checked without creating more production accounts.
+- Neon sign-in succeeded, but its project view stayed on a loading screen and did not expose the database project or backup controls. The production backup remains incomplete.
 - The other student's review/discussion and the production database backup remain external tasks; they are not represented as complete.
 
 ### Live regression and documentation — 2026-11-26
