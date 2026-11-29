@@ -21,10 +21,10 @@ export function errorHandler(err, req, res, next) {
   const appError = toAppError(err);
   if (!appError) {
     req.log.error({ err }, 'Unhandled error');           // details only in the logs
-    return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } });
+    return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.', details: {} } });
   }
   req.log.warn({ code: appError.code, status: appError.statusCode }, appError.message);
   return res.status(appError.statusCode).json({
-    error: { code: appError.code, message: appError.message, details: appError.details },
+    error: { code: appError.code, message: appError.message, details: appError.details ?? {} },
   });
 }

@@ -81,7 +81,7 @@ seatsTaken = 1 + member count; seatsLeft = maxTeamSize - seatsTaken; isFull = se
 | PATCH `/notifications/:id/read` | `Notification`; 404 if not the caller's |
 
 ## Analytics and health
-GET `/analytics/skill-demand` returns rows of the view `skill_demand_supply` (`id, name, openProjectsNeedingIt, studentsWhoKnowIt, studentsWhoWantIt`) ordered by demand desc, top 20 (numbers converted from BigInt to Number).
+GET `/analytics/skill-demand` (session required) returns `{ data: [...] }` from the `skill_demand_supply` view (`id, name, openProjectsNeedingIt, studentsWhoKnowIt, studentsWhoWantIt`), ordered by open-project demand descending, top 20. Counts are JSON numbers.
 GET `/health` (Public) returns `{ data: { status: "ok" } }` and checks the database.
 
 ## Notification message and link rendering (server side)

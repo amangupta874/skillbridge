@@ -64,9 +64,15 @@ The server is a JavaScript ES-module app built with Express 5 and Prisma 6. `ser
 - **Key files/functions:** `notifications.routes.js` registers `/read-all` before `/:id/read`; `notifications.schema.js` validates filters and IDs; `notifications.controller.js` handles response envelopes; `notifications.service.js` implements listing, counts, read actions, and `toNotification`.
 - **Design decision:** the database stores a notification type and a reference to its application or exchange. `toNotification` joins the related rows and renders `message` and `link` at read time, avoiding copied text that could become stale.
 
+### Analytics — `server/src/modules/analytics/`
+
+- **Purpose:** return the highest-demand skills using the existing `skill_demand_supply` database view.
+- **Key files/functions:** `analytics.routes.js` protects and validates `GET /skill-demand`; `analytics.controller.js` sends the response envelope; `analytics.service.js:getSkillDemand` queries the top 20 rows and converts PostgreSQL counts to JSON numbers.
+- **Design decision:** demand counts stay derived in the SQL view instead of being copied into tables that could become stale.
+
 ## Shared constraints and tests
 
-`server/prisma/schema.prisma` defines 18 relational tables and foreign keys. `server/prisma/extra-constraints.sql` adds PostgreSQL checks, a partial unique exchange index, the one-target notification check, and the `skill_demand_supply` view. The view exists in the database, but no analytics HTTP route is currently mounted.
+`server/prisma/schema.prisma` defines 18 relational tables and foreign keys. `server/prisma/extra-constraints.sql` adds PostgreSQL checks, a partial unique exchange index, the one-target notification check, and the `skill_demand_supply` view. The authenticated analytics route reads this view without storing derived counts.
 
 `server/tests/helpers.js` refuses to truncate a database URL that does not contain `test`, resets the integration-test tables, and provides helpers that register users through the real HTTP app. Server module tests use Supertest against PostgreSQL; `server/vitest.config.js` runs files serially because they share one test database. `scoreCandidate.test.js` and the `transitions.test.js` files exercise pure rules. Client tests use Vitest and Testing Library.
 

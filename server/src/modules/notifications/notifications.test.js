@@ -133,6 +133,9 @@ describe('GET /api/notifications', () => {
     expect(unread.body.data).toHaveLength(1);
     expect(unread.body.data[0].id).not.toBe(read.id);
     expect(unread.body.data[0].id).toBe((await prisma.notification.findFirst({ where: { exchangeId: second.id } })).id);
+    const readNotifications = await recipient.agent.get('/api/notifications?unread=false');
+    expect(readNotifications.body.data).toHaveLength(1);
+    expect(readNotifications.body.data[0].id).toBe(read.id);
     expect((await recipient.agent.get('/api/notifications')).body.data).toHaveLength(2);
   });
 

@@ -9,12 +9,21 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] 8 projects backend (plan D8)                      - [x] 9 applications backend (plan D11)
 - [x] 10 decide + row lock + concurrency test (plan D12)- [x] 11 exchanges backend (plan D15)
 - [x] 12 matching backend (plan D17)                    - [x] 13 notifications backend (plan D19 backend)
-- [ ] 14 analytics endpoint + redeploy API (plan D20 backend)  - [x] 15 backend hardening (plan D22)
+- [ ] 14 analytics endpoint + redeploy API (endpoint implemented; production redeploy pending)  - [x] 15 backend hardening (plan D22)
 - [x] 16 observability + performance (plan D25)         - [x] 17 demo seed + concurrency script (plan D26)
-- [ ] 18 live regression         - [ ] 19 backend fixes + reviews   - [ ] 20 API docs + deployment notes
-- [ ] 21 FEATURE FREEZE         - [ ] 22-31 buffer, rehearsal, code defence, final checks
+- [x] 18 live regression         - [x] 19 backend fixes + reviews   - [x] 20 API docs + deployment notes
+- [x] 21 FEATURE FREEZE         - [ ] 22-31 buffer, rehearsal, code defence, final checks
 
 ## Notes per task (files, tests added, manual checks, issues)
+### Backend gaps completed — 2026-11-29
+- **Files created**: `server/src/modules/analytics/analytics.routes.js`, `analytics.schema.js`, `analytics.controller.js`, `analytics.service.js`, and `analytics.test.js`.
+- **Analytics endpoint**: Mounted authenticated `GET /api/analytics/skill-demand`, reading the existing `skill_demand_supply` view, ordering by open-project demand, limiting to 20 rows, and converting PostgreSQL counts to JSON numbers.
+- **Notification filter fix**: `GET /api/notifications?unread=false` now returns read notifications as specified.
+- **Error response fix**: all error responses now include a `details` object, with `{}` when there is no extra information.
+- **Tests**: Added analytics authorization, demand ordering/counts, 20-row cap, and read-notification filter coverage.
+- **Manual check**: The new endpoint and read filter were exercised through Supertest against the test PostgreSQL database.
+- **Remaining deferred frontend work**: The `/trends` page remains unbuilt under the plan's F-12 cut order.
+
 ### Live regression and documentation — 2026-11-26
 - **Live regression**: Used two fresh accounts, `regress-c@demo.skillbridge.test` and `regress-d@demo.skillbridge.test`, with a generated password kept in a shell variable. The status results were: health 200; frontend login page 200; both registrations 201; both skill replacements 200; project create 201; project list/detail 200; application create/list 201/200; matches 200; accept 200; accepted project detail and notifications/unread count 200; mark-all-read 200; unread count after read-all 200 with count 0; repeated accept 409; exchange create/accept/complete 201/200/200; A's notifications 200; both logouts 204; both `/auth/me` checks 401. Skill/lookup searches returned the catalogue records used by the requests. Membership/seats, positive match with reasons, accepted notification, zero unread count, exchange completion notification, and post-logout rejection assertions passed. Demo-domain records are intentionally left in place for seed cleanup.
 - **README**: Rewrote the root README from the current schema, route/module files, client routes, package manifests, CI workflow, and deployment/demo docs. Added live links, features, Mermaid architecture and 18-table ER diagrams, a normalization note, local setup, environment-variable reference, verified test counts, deployment and security summaries, demo links, limitations, screenshots placeholder, and AI acknowledgements.
@@ -26,7 +35,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - **Files created**: `docs/api.md` and `docs/CODE_TOUR.md`.
 - **API reference**: Documented the mounted routes from their route files, Zod schemas, controllers, services, and response helpers; included request limits, authorization, success/error shapes, examples, and spec/code differences.
 - **Code tour**: Covered all nine server feature modules, shared middleware/infrastructure, schema constraints, test setup, and 12 code-defence questions with answers tied to the implementation.
-- **Differences recorded**: `/analytics/skill-demand` is specified but not mounted; `details` is omitted from error JSON when undefined; `unread=false` is accepted by validation but the notification service currently returns all rows for that value.
+- **Differences recorded then**: `/analytics/skill-demand` was specified but not mounted; `details` was omitted from error JSON when undefined; `unread=false` returned all rows. These backend gaps were addressed on 2026-11-29.
 - **Tests added**: None; this is documentation work.
 
 ### Day 26 (Demo data and notes — 2026-11-17)
