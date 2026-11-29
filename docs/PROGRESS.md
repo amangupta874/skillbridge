@@ -45,3 +45,5 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 2026-11-27: final cleanup -> `npm run verify` PASS (175 server tests, 103 client tests, lint, build); fresh-clone setup passed after adding the test database migration step to README.
 
 2026-11-29: backend gaps completed -> `npm run verify` PASS (177 server tests, 103 client tests, lint, build); analytics endpoint and notification read filter are covered by integration tests.
+
+2026-11-29: Render API redeployed from main commit `2b7cb42`; unauthenticated `GET /api/analytics/skill-demand` returned 401 as specified.

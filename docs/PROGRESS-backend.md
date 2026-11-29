@@ -9,7 +9,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] 8 projects backend (plan D8)                      - [x] 9 applications backend (plan D11)
 - [x] 10 decide + row lock + concurrency test (plan D12)- [x] 11 exchanges backend (plan D15)
 - [x] 12 matching backend (plan D17)                    - [x] 13 notifications backend (plan D19 backend)
-- [ ] 14 analytics endpoint + redeploy API (endpoint implemented; production redeploy pending)  - [x] 15 backend hardening (plan D22)
+- [x] 14 analytics endpoint + redeploy API (plan D20 backend)  - [x] 15 backend hardening (plan D22)
 - [x] 16 observability + performance (plan D25)         - [x] 17 demo seed + concurrency script (plan D26)
 - [x] 18 live regression         - [x] 19 backend fixes + reviews   - [x] 20 API docs + deployment notes
 - [x] 21 FEATURE FREEZE         - [ ] 22-31 buffer, rehearsal, code defence, final checks
@@ -22,6 +22,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - **Error response fix**: all error responses now include a `details` object, with `{}` when there is no extra information.
 - **Tests**: Added analytics authorization, demand ordering/counts, 20-row cap, and read-notification filter coverage.
 - **Manual check**: The new endpoint and read filter were exercised through Supertest against the test PostgreSQL database.
+- **Production deployment**: Manually deployed main commit `2b7cb42` to Render on 2026-11-29. Live `GET /api/analytics/skill-demand` returned 401 without a session, confirming the route is deployed and protected; the integration test verifies its authenticated response.
 - **Remaining deferred frontend work**: The `/trends` page remains unbuilt under the plan's F-12 cut order.
 
 ### Live regression and documentation — 2026-11-26
