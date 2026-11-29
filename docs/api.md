@@ -8,7 +8,7 @@ This reference follows the mounted Express routes and their Zod schemas in `serv
 - Authenticated browser requests include credentials. Requests that change state are checked against `CLIENT_ORIGIN` when they include an `Origin` header; a different origin returns 403 `FORBIDDEN`. Login and registration are rate limited.
 - Schemas validate request bodies, query strings, and path parameters. Object schemas strip unknown fields. Pagination defaults to `page=1`, `limit=12`; list limits are at most 50 unless a route below says otherwise.
 - A success response is `{ "data": value }`. A paginated list is `{ "data": [...], "meta": { "page", "limit", "total", "totalPages" } }`. `totalPages` is at least 1, including for an empty list.
-- Errors use `{ "error": { "code": "...", "message": "...", "details"?: ... } }`. Validation details use keys such as `body.email` and `query.limit`. `details` is omitted when there are no details.
+- Errors use `{ "error": { "code": "...", "message": "...", "details": ... } }`. Validation details use keys such as `body.email` and `query.limit`; `details` is `{}` when there is no extra information.
 - Common errors are 400 `VALIDATION_ERROR` / `BAD_REQUEST`, 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `CONFLICT` / `DUPLICATE`, 413 `PAYLOAD_TOO_LARGE`, 429 `RATE_LIMITED`, and 500 `INTERNAL_ERROR`. The 500 response is generic; server logs carry the underlying error.
 
 ## Endpoints
@@ -22,6 +22,12 @@ This reference follows the mounted Express routes and their Zod schemas in `serv
 | `POST /auth/login` | Public; rate limited | Body: `email` valid email, `password` non-empty | `200 { data: { id, email, fullName } }`; sets `sid` cookie | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` with the same `Invalid email or password` message for unknown email or wrong password, `429 RATE_LIMITED` |
 | `POST /auth/logout` | Session required | No body | `204`; deletes the current session and clears `sid` | `401 UNAUTHORIZED` |
 | `GET /auth/me` | Session required | None | `200 { data: { id, email, fullName } }` | `401 UNAUTHORIZED` for absent or expired session |
+
+### Analytics
+
+| Method and path | Auth | Request | Success | Error cases |
+|---|---|---|---|---|
+| `GET /analytics/skill-demand` | Session required | No fields | `200 { data: [{ id, name, openProjectsNeedingIt, studentsWhoKnowIt, studentsWhoWantIt }] }`; top 20 rows from `skill_demand_supply`, ordered by open-project demand descending; counts are JSON numbers | `401 UNAUTHORIZED` |
 
 ### Lookups, skills, and users
 
@@ -76,12 +82,12 @@ This reference follows the mounted Express routes and their Zod schemas in `serv
 
 | Method and path | Auth | Request | Success | Error cases |
 |---|---|---|---|---|
-| `GET /notifications` | Session required | Query `unread` true/false; `page`; `limit` 1–50 | Paginated `Notification[]`, newest first | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` |
+| `GET /notifications` | Session required | Query `unread` true/false; `page`; `limit` 1–50 | Paginated `Notification[]`, newest first; `unread=false` returns read notifications | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` |
 | `GET /notifications/unread-count` | Session required | None | `200 { data: { count } }` for caller | `401 UNAUTHORIZED` |
 | `PATCH /notifications/read-all` | Session required | No body | `200 { data: { updated } }`, the number marked read for caller | `401 UNAUTHORIZED` |
 | `PATCH /notifications/:id/read` | Session required | `id` UUID; no body | `200 { data: Notification }`; marks caller's notification read | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `404 NOT_FOUND` if missing or owned by another user |
 
-`Notification` contains `{ id, type, isRead, createdAt, message, link }`. Message and link are rendered from the notification type and related application/exchange rows; they are not stored in the notification row. The schema accepts `unread=false`, but the current service applies an unread filter only for `unread=true`; `false` therefore returns all notifications.
+`Notification` contains `{ id, type, isRead, createdAt, message, link }`. Message and link are rendered from the notification type and related application/exchange rows; they are not stored in the notification row. `unread=true` returns unread notifications, `unread=false` returns read notifications, and omitting the filter returns both.
 
 ## Short examples
 
@@ -139,9 +145,4 @@ Content-Type: application/json
 ```json
 {"data":{"id":"<application-uuid>","projectId":"<project-uuid>","status":"ACCEPTED","allowedTransitions":[]}}
 ```
-
-## Differences from `docs/05_API_SPEC.md`
-
-- The API spec describes `GET /api/analytics/skill-demand`, but there is no analytics router mounted in `server/src/routes.js`; the endpoint currently returns the generic 404 route error.
-- The spec describes `details` as a required error-body field. The error handler includes `details` only when it is defined, so JSON responses omit it for errors without details.
 

@@ -1,6 +1,6 @@
 # PROGRESS (the agent updates this file at the end of every task and every day)
 
-Last verified: 2026-11-27, `npm run verify` PASS (175 server tests, 103 client tests, 278 total; lint and build passed). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
+Last verified: 2026-11-29, `npm run verify` PASS (177 server tests, 103 client tests, 280 total; lint and build passed). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
 
 Status: feature freeze, ready for Stage 2 evaluation.
 
@@ -28,10 +28,10 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 (date: question -> decision)
 
 ## Deviations from the docs (must be justified; ask the human first)
-(none)
+- 2026-11-29: At the human's request to complete remaining backend work after feature freeze, implemented the already-specified analytics endpoint and corrected two documented API mismatches. The `/trends` frontend page remains deferred.
 
 ## Known issues / risks
-- `GET /api/analytics/skill-demand` and a trends page were not built. The `skill_demand_supply` SQL view and `docs/performance-notes.md` contain the data engineering analysis.
+- The `/trends` page was not built. Authenticated `GET /api/analytics/skill-demand` now serves the existing `skill_demand_supply` view; `docs/performance-notes.md` contains the data engineering analysis.
 - There is no password reset or email sending, and there is no admin role or admin panel.
 - Free hosting may sleep while idle.
 - No screenshots have been added.
@@ -43,3 +43,5 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 2026-11-15: applications endpoints and row-lock decisions -> `npm run verify` PASS (105 server tests, 51 client tests, lint, build); all 20 last-seat concurrency rounds passed.
 
 2026-11-27: final cleanup -> `npm run verify` PASS (175 server tests, 103 client tests, lint, build); fresh-clone setup passed after adding the test database migration step to README.
+
+2026-11-29: backend gaps completed -> `npm run verify` PASS (177 server tests, 103 client tests, lint, build); analytics endpoint and notification read filter are covered by integration tests.

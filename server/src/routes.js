@@ -8,6 +8,7 @@ import { projectsRoutes } from './modules/projects/projects.routes.js';
 import { applicationsRoutes } from './modules/applications/applications.routes.js';
 import { exchangesRoutes } from './modules/exchanges/exchanges.routes.js';
 import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
 
 export const apiRouter = express.Router();
 
@@ -22,5 +23,6 @@ apiRouter.use('/skills', skillsRoutes);
 apiRouter.use(applicationsRoutes);
 apiRouter.use('/exchanges', exchangesRoutes);
 apiRouter.use('/notifications', notificationsRoutes);
+apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/users', usersRoutes);
 apiRouter.use('/projects', projectsRoutes);

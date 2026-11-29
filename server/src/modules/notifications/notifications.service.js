@@ -60,7 +60,7 @@ function toNotification(notification) {
 }
 
 export async function listNotifications(recipientId, { unread, page, limit }) {
-  const where = { recipientId, ...(unread && { isRead: false }) };
+  const where = { recipientId, ...(unread === undefined ? {} : { isRead: !unread }) };
   const [notifications, total] = await Promise.all([
     prisma.notification.findMany({
       where,

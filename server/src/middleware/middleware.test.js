@@ -63,7 +63,9 @@ describe('error handling pipeline (Express 5 + zod 4)', () => {
   });
 
   test('AppError helpers map to the right status and code', async () => {
-    expect((await request(app).get('/missing')).body.error).toMatchObject({ code: 'NOT_FOUND', message: 'Project not found' });
+    expect((await request(app).get('/missing')).body.error).toEqual({
+      code: 'NOT_FOUND', message: 'Project not found', details: {},
+    });
     expect((await request(app).get('/forbidden')).status).toBe(403);
     const full = await request(app).get('/conflict');
     expect(full.status).toBe(409);
@@ -80,6 +82,7 @@ describe('error handling pipeline (Express 5 + zod 4)', () => {
     const response = await request(app).get('/async-boom');
     expect(response.status).toBe(500);
     expect(response.body.error.code).toBe('INTERNAL_ERROR');
+    expect(response.body.error.details).toEqual({});
     expect(JSON.stringify(response.body)).not.toContain('secret internal detail');
     expect(response.body).not.toHaveProperty('stack');
     expect(JSON.stringify(response.body)).not.toMatch(/\\n\s+at /);

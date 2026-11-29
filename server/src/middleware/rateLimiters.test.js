@@ -15,7 +15,7 @@ describe('auth rate limiter', () => {
 
     expect(blocked.status).toBe(429);
     expect(blocked.body).toEqual({
-      error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.' },
+      error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.', details: {} },
     });
   });
 });

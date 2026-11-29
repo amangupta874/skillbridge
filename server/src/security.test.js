@@ -31,6 +31,7 @@ const protectedRoutes = [
   ['PATCH', '/api/exchanges/00000000-0000-4000-8000-000000000000'],
   ['GET', '/api/notifications'],
   ['GET', '/api/notifications/unread-count'],
+  ['GET', '/api/analytics/skill-demand'],
   ['PATCH', '/api/notifications/read-all'],
   ['PATCH', '/api/notifications/00000000-0000-4000-8000-000000000000/read'],
 ];
