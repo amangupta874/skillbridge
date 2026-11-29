@@ -22,7 +22,7 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] D25 server code tour and viva prep — `docs/CODE_TOUR.md` covers all server modules, design decisions, and defence questions, including analytics.
 - [ ] D26 explain modules to Person B — the code-tour and questions are prepared; a live discussion with the other student has not happened here.
 - [x] D27 backend rehearsal 1 — covered by the recorded live API workflow regression on 2026-11-26.
-- [ ] D28 redeploy and release candidate — Render runs the merged backend commit. Create `v1.0.0-rc` on current main after this checklist PR merges; preserve the existing `v1.0.0` tag.
+- [x] D28 redeploy and release candidate — Render runs the merged backend commit; annotated tag `v1.0.0-rc` was pushed to current main on 2026-11-29. The existing `v1.0.0` tag was preserved.
 - [x] D29 backend rehearsal 2 and fresh clone — fresh GitHub clone on 2026-11-29 followed the README setup using `skillbridge_fresh` and `skillbridge_fresh_test`; migrations, seed, and `npm run verify` passed (177 server tests, 103 client tests). Live health returned 200 and unauthenticated analytics returned 401.
 - [ ] D30 production backup — not run: the configured `DATABASE_URL` points to local `skillbridge_dev`; production database credentials are not available in this workspace. The history scan and service warm check passed: targeted high-confidence secret patterns had zero matches, and `/api/health` returned 200.
 - [x] D31 backend final checks — fresh-clone verification passed, latest main CI is green, the public repository is accessible, and live backend health/auth checks passed. Submit this documentation PR and the scheduled release-candidate tag after checks pass.
