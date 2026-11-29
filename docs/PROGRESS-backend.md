@@ -5,14 +5,27 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] Day 1 setup, repo, database, migration, seed, CI (plan D1)
 - [x] 2 auth backend (plan D2)                          - [x] 3 test helpers, lookups, skills (plan D3 backend)
 - [x] 4 users backend (plan D4 backend)                 - [x] 5 profile backend (plan D5 backend)
-- [x] 6 deploy database + API (plan D6; done 2026-11-14) - [ ] 7 review (plan D7)
+- [x] 6 deploy database + API (plan D6; done 2026-11-14) - [x] 7 backend self-review (2026-11-29; peer review still needs Person B)
 - [x] 8 projects backend (plan D8)                      - [x] 9 applications backend (plan D11)
 - [x] 10 decide + row lock + concurrency test (plan D12)- [x] 11 exchanges backend (plan D15)
 - [x] 12 matching backend (plan D17)                    - [x] 13 notifications backend (plan D19 backend)
 - [x] 14 analytics endpoint + redeploy API (plan D20 backend)  - [x] 15 backend hardening (plan D22)
 - [x] 16 observability + performance (plan D25)         - [x] 17 demo seed + concurrency script (plan D26)
 - [x] 18 live regression         - [x] 19 backend fixes + reviews   - [x] 20 API docs + deployment notes
-- [x] 21 FEATURE FREEZE         - [ ] 22-31 buffer, rehearsal, code defence, final checks
+- [x] 21 FEATURE FREEZE
+
+## Backend follow-through for schedule days 22–31
+
+- [x] D22 second live backend regression and fixes — the full two-account API regression was recorded on 2026-11-26; health and the newly deployed analytics route were checked again on 2026-11-29.
+- [x] D23 feedback review — no teacher feedback was supplied in this session or recorded in the project; there were no feedback changes to apply.
+- [x] D24 security review — reviewed endpoint validation, authorization, parameterized raw SQL, logging, and the security tests; `npm audit --omit=dev` still reports 6 vulnerabilities (4 high, 2 moderate), all requiring the pinned Prisma 6 / React Router 6 stack to move to major versions. Details are in `docs/security-notes.md`.
+- [x] D25 server code tour and viva prep — `docs/CODE_TOUR.md` covers all server modules, design decisions, and defence questions, including analytics.
+- [ ] D26 explain modules to Person B — the code-tour and questions are prepared; a live discussion with the other student has not happened here.
+- [x] D27 backend rehearsal 1 — covered by the recorded live API workflow regression on 2026-11-26.
+- [ ] D28 redeploy and release candidate — Render runs the merged backend commit. Create `v1.0.0-rc` on current main after this checklist PR merges; preserve the existing `v1.0.0` tag.
+- [x] D29 backend rehearsal 2 and fresh clone — fresh GitHub clone on 2026-11-29 followed the README setup using `skillbridge_fresh` and `skillbridge_fresh_test`; migrations, seed, and `npm run verify` passed (177 server tests, 103 client tests). Live health returned 200 and unauthenticated analytics returned 401.
+- [ ] D30 production backup — not run: the configured `DATABASE_URL` points to local `skillbridge_dev`; production database credentials are not available in this workspace. The history scan and service warm check passed: targeted high-confidence secret patterns had zero matches, and `/api/health` returned 200.
+- [x] D31 backend final checks — fresh-clone verification passed, latest main CI is green, the public repository is accessible, and live backend health/auth checks passed. Submit this documentation PR and the scheduled release-candidate tag after checks pass.
 
 ## Notes per task (files, tests added, manual checks, issues)
 ### Backend gaps completed — 2026-11-29
@@ -24,6 +37,13 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - **Manual check**: The new endpoint and read filter were exercised through Supertest against the test PostgreSQL database.
 - **Production deployment**: Manually deployed main commit `2b7cb42` to Render on 2026-11-29. Live `GET /api/analytics/skill-demand` returned 401 without a session, confirming the route is deployed and protected; the integration test verifies its authenticated response.
 - **Remaining deferred frontend work**: The `/trends` page remains unbuilt under the plan's F-12 cut order.
+
+### Backend schedule audit — 2026-11-29
+- Reviewed backend-owned tasks across `docs/10_DAILY_PLAN.md` and `docs/11_TEAM_SCHEDULE.md` against the route modules, integration tests, deploy state, current CI, demo script, and code tour.
+- Fresh clone from GitHub completed the README steps using throwaway local databases `skillbridge_fresh` and `skillbridge_fresh_test`. `npm ci`, Prisma generate, dev/test migrations, catalogue seed, and `npm run verify` all worked. Verification passed with 177 server tests, 103 client tests, lint, and build. Prisma printed its legacy package.json configuration warning; npm repeated the six audited dependency advisories; ESLint printed its package deprecation warning.
+- Targeted Git history scan found zero private-key PEM, AWS, GitHub, Slack, Google, or Stripe live key patterns. This scan does not cover every possible secret format.
+- No production dump was created because only local development database credentials are configured here. The live API and its health endpoint were checked without creating more production accounts.
+- The other student's review/discussion and the production database backup remain external tasks; they are not represented as complete.
 
 ### Live regression and documentation — 2026-11-26
 - **Live regression**: Used two fresh accounts, `regress-c@demo.skillbridge.test` and `regress-d@demo.skillbridge.test`, with a generated password kept in a shell variable. The status results were: health 200; frontend login page 200; both registrations 201; both skill replacements 200; project create 201; project list/detail 200; application create/list 201/200; matches 200; accept 200; accepted project detail and notifications/unread count 200; mark-all-read 200; unread count after read-all 200 with count 0; repeated accept 409; exchange create/accept/complete 201/200/200; A's notifications 200; both logouts 204; both `/auth/me` checks 401. Skill/lookup searches returned the catalogue records used by the requests. Membership/seats, positive match with reasons, accepted notification, zero unread count, exchange completion notification, and post-logout rejection assertions passed. Demo-domain records are intentionally left in place for seed cleanup.
