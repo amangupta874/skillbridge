@@ -94,4 +94,15 @@ describe('project discovery', () => {
 
     await waitFor(() => expect(screen.getByTestId('current-url')).toHaveTextContent('?query=react'));
   });
+
+  it('loads the selected project status and resets pagination when it changes', async () => {
+    renderProjects('/projects?status=IN_PROGRESS&page=2');
+    const status = screen.getByRole('combobox', { name: 'Status' });
+    expect(status).toHaveValue('IN_PROGRESS');
+    expect(getProjects).toHaveBeenCalledWith({ status: 'IN_PROGRESS', page: 2, limit: '12' });
+
+    fireEvent.change(status, { target: { value: 'COMPLETED' } });
+    await waitFor(() => expect(getProjects).toHaveBeenLastCalledWith({ status: 'COMPLETED', page: 1, limit: '12' }));
+    expect(screen.getByTestId('current-url')).toHaveTextContent('?status=COMPLETED');
+  });
 });

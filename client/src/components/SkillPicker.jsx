@@ -2,7 +2,7 @@ import { useState, useEffect, useId, useRef } from 'react';
 import { getSkills } from '../api/skills.js';
 import ErrorBanner from './ErrorBanner.jsx';
 
-const SKILL_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
+const SKILL_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 
 export default function SkillPicker({
   value = [],

@@ -5,7 +5,7 @@ import PageState from './PageState.jsx';
 import Spinner from './Spinner.jsx';
 
 export default function ProtectedRoute({ children }) {
-  const { user, isLoading, sessionError, refetchUser } = useAuth();
+  const { user, isLoading, sessionError, sessionExpired, refetchUser } = useAuth();
   const location = useLocation();
 
   if (isLoading || (!user && sessionError)) {
@@ -17,7 +17,7 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location, message: sessionExpired ? 'Your session expired. Sign in again.' : undefined }} replace />;
   }
 
   return children || <Outlet />;

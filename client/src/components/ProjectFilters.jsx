@@ -37,6 +37,7 @@ export default function ProjectFilters({ filters, onChange, onClear }) {
           <input
             id={`${id}-search`}
             type="search"
+            maxLength={100}
             value={filters.query || ''}
             onChange={(event) => setFilter('query', event.target.value)}
             placeholder="Title or description"
@@ -62,6 +63,14 @@ export default function ProjectFilters({ filters, onChange, onClear }) {
           <select id={`${id}-difficulty`} value={filters.difficulty || ''} onChange={(event) => setFilter('difficulty', event.target.value)} className={`${selectClass} mt-1`}>
             <option value="">Any difficulty</option>
             {['BEGINNER', 'INTERMEDIATE', 'ADVANCED'].map((level) => <option key={level} value={level}>{level}</option>)}
+          </select>
+        </label>
+        <label htmlFor={`${id}-status`} className="text-sm font-medium text-slate-700">
+          Status
+          <select id={`${id}-status`} value={filters.status || 'OPEN'} onChange={(event) => setFilter('status', event.target.value)} className={`${selectClass} mt-1`}>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="COMPLETED">Completed</option>
           </select>
         </label>
         <label htmlFor={`${id}-sort`} className="text-sm font-medium text-slate-700">

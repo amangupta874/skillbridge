@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useCallback } from 'react';
+import { createContext, useContext, useEffect, useCallback, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCurrentUser, login as apiLogin, register as apiRegister, logout as apiLogout } from '../api/auth.js';
 import { onUnauthorized } from '../api/client.js';
@@ -7,6 +7,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const {
     data: user = null,
@@ -20,16 +21,25 @@ export function AuthProvider({ children }) {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Listen for global 401s on non-auth requests
+  const clearSession = useCallback(() => {
+    queryClient.setQueryData(['me'], null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
+    queryClient.getMutationCache().clear();
+  }, [queryClient]);
+
   useEffect(() => {
     onUnauthorized(() => {
-      queryClient.setQueryData(['me'], null);
+      if (!queryClient.getQueryData(['me'])) return;
+      setSessionExpired(true);
+      clearSession();
     });
-  }, [queryClient]);
+    return () => onUnauthorized(null);
+  }, [clearSession, queryClient]);
 
   const login = useCallback(
     async (credentials) => {
       const data = await apiLogin(credentials);
+      setSessionExpired(false);
       queryClient.setQueryData(['me'], data);
       return data;
     },
@@ -39,6 +49,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (formData) => {
       const data = await apiRegister(formData);
+      setSessionExpired(false);
       queryClient.setQueryData(['me'], data);
       return data;
     },
@@ -47,14 +58,15 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await apiLogout();
-    queryClient.clear();
-    queryClient.setQueryData(['me'], null);
-  }, [queryClient]);
+    setSessionExpired(false);
+    clearSession();
+  }, [clearSession]);
 
   const value = {
     user,
     isLoading,
     sessionError,
+    sessionExpired,
     refetchUser: refetch,
     login,
     register,

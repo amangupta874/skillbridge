@@ -31,10 +31,9 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 - 2026-11-29: At the human's request to complete remaining backend work after feature freeze, implemented the already-specified analytics endpoint and corrected two documented API mismatches. The `/trends` frontend page remains deferred.
 
 ## Known issues / risks
-- The `/trends` page was not built. Authenticated `GET /api/analytics/skill-demand` now serves the existing `skill_demand_supply` view; `docs/performance-notes.md` contains the data engineering analysis.
+- The submission branch includes `/trends` backed by authenticated `GET /api/analytics/skill-demand`. The current production client predates that branch.
 - There is no password reset or email sending, and there is no admin role or admin panel.
 - Free hosting may sleep while idle.
-- No screenshots have been added.
 - `npm audit --omit=dev` reports 6 vulnerabilities (4 high, 2 moderate); available fixes require major upgrades beyond the pinned Prisma 6 and React Router 6 versions. See `docs/security-notes.md`.
 
 ## Verification log
@@ -47,3 +46,5 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 2026-11-29: backend gaps completed -> `npm run verify` PASS (177 server tests, 103 client tests, lint, build); analytics endpoint and notification read filter are covered by integration tests.
 
 2026-11-29: Render API redeployed from main commit `2b7cb42`; unauthenticated `GET /api/analytics/skill-demand` returned 401 as specified.
+
+2026-11-30: Verified the current production frontend in a two-account Chrome walkthrough and recorded client defects and their branch fixes in [the frontend checklist](today-checklist.md).

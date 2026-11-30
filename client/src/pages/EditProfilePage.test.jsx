@@ -35,7 +35,7 @@ const mockUser = {
   bio: 'Initial bio text.',
   weeklyHours: 12,
   college: { id: 1, name: 'SVYASA University' },
-  links: [{ type: 'github', url: 'https://github.com/alice' }],
+  links: [{ type: 'GITHUB', url: 'https://github.com/alice' }],
   skills: [{ skill: { id: 1, name: 'React' }, level: 'ADVANCED' }],
   learningGoals: [{ id: 5, name: 'Docker' }],
   interests: [{ id: 1, name: 'Open Source' }],
@@ -169,12 +169,38 @@ describe('EditProfilePage', () => {
     await waitFor(() => {
       expect(UsersApi.updateProfile).toHaveBeenCalledWith({
         links: [
-          { type: 'github', url: 'https://github.com/alice' },
-          { type: 'github', url: 'https://linkedin.com/in/alice' },
+          { type: 'GITHUB', url: 'https://github.com/alice' },
+          { type: 'LINKEDIN', url: 'https://linkedin.com/in/alice' },
         ],
       });
       expect(screen.getByText(/profile links saved successfully/i)).toBeInTheDocument();
     });
+  });
+
+  it('keeps an unsaved link when another section refreshes the profile', async () => {
+    UsersApi.getUserById.mockResolvedValueOnce(mockUser).mockResolvedValue({ ...mockUser, weeklyHours: 14 });
+    renderWithProviders();
+
+    const link = await screen.findByLabelText(/link url/i);
+    fireEvent.change(link, { target: { value: 'https://github.com/alice-new' } });
+    fireEvent.change(screen.getByLabelText('Weekly Hours Available'), { target: { value: '14' } });
+    fireEvent.click(screen.getByRole('button', { name: /save basic info/i }));
+    await waitFor(() => expect(UsersApi.getUserById).toHaveBeenCalledTimes(2));
+    expect(link).toHaveValue('https://github.com/alice-new');
+  });
+
+  it('shows invalid link URLs and duplicate types on their fields', async () => {
+    renderWithProviders();
+    await screen.findByLabelText(/link url/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /add link/i }));
+    fireEvent.change(screen.getAllByLabelText('Link platform type')[1], { target: { value: 'GITHUB' } });
+    fireEvent.change(screen.getAllByLabelText(/link url/i)[1], { target: { value: 'http://example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /save links/i }));
+
+    expect(screen.getByText('Enter a valid HTTPS link.')).toBeInTheDocument();
+    expect(screen.getByText('Choose a different link type.')).toBeInTheDocument();
+    expect(UsersApi.updateProfile).not.toHaveBeenCalled();
   });
 
   it('shows a profile save error without a success message', async () => {
