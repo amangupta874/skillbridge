@@ -17,7 +17,7 @@ export default function AuthLayout() {
   }
 
   if (user) {
-    const from = location.state?.from?.pathname || '/';
+    const from = location.state?.from || '/';
     return <Navigate to={from} replace />;
   }
 

@@ -21,6 +21,7 @@ import ApplicationsPage from './pages/ApplicationsPage.jsx';
 import PeoplePage from './pages/PeoplePage.jsx';
 import ExchangesPage from './pages/ExchangesPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
+import TrendsPage from './pages/TrendsPage.jsx';
 import { NotFoundPage } from './pages/PlaceholderPage.jsx';
 
 export function createQueryClient() {
@@ -41,7 +42,7 @@ export default function App({ client }) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <BrowserRouter>
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Routes>
               {/* Public Auth Routes */}
               <Route element={<AuthLayout />}>
@@ -70,6 +71,7 @@ export default function App({ client }) {
                 <Route path="/exchanges" element={<ExchangesPage />} />
                 <Route path="/people" element={<PeoplePage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/trends" element={<TrendsPage />} />
                 <Route path="/profile/edit" element={<EditProfilePage />} />
               </Route>
 

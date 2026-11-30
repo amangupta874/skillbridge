@@ -17,6 +17,7 @@ Students can have a hard time finding project teammates with the skills they nee
 - In-app notifications, unread counts, and read actions.
 - Aggregated skill demand data from the `skill_demand_supply` SQL view.
 - Dashboard shortcuts and recent notifications.
+- Skill trends showing open-project demand, skills students know, and skills they want to learn.
 
 ## Technology
 
@@ -198,10 +199,12 @@ cd ..
 npm run dev
 ```
 
-The client runs at `http://localhost:5173` and the API at `http://localhost:4000`. In another terminal, run the project quality gate:
+The client runs at `http://localhost:5173` and the API at `http://localhost:4000`. In another terminal at the repository root, pass the test database URL before running the project quality gate. This ensures Prisma starts with the test database even when a test imports it before the API configuration loads.
 
 ```sh
-npm run verify
+test_database_url="$(env -u DATABASE_URL node --env-file=server/.env.test -p 'process.env.DATABASE_URL')"
+DATABASE_URL="${test_database_url:?Set DATABASE_URL in server/.env.test}" npm run verify
+unset test_database_url
 ```
 
 `verify` runs lint, server and client tests, and the client production build.
@@ -219,13 +222,13 @@ The API reads `server/.env` for development and `server/.env.test` during tests.
 | `SESSION_DAYS` | Session lifetime in days; defaults to `7`. |
 | `COOKIE_SAMESITE` | Session cookie policy (`lax`, `strict`, or `none`); defaults to `lax`. |
 | `LOG_LEVEL` | Pino log level; defaults to `info`. |
-| `VITE_API_URL` | Optional client API base for a separate API origin; empty for the proxy setup. |
+| `VITE_API_URL` | Optional full API base ending in `/api`, such as `https://api.example.com/api`. Leave it empty to use the Vite or Vercel proxy. |
 
 ## Tests
 
 Server integration tests use Vitest, Supertest, and a real PostgreSQL test database. They cover routes, validation, authorization, state changes, notifications, and the simultaneous last-seat accept case. Client tests use Vitest and Testing Library. CI provisions PostgreSQL 16, generates the Prisma client, applies migrations, and runs `npm run verify` on pushes to `main` and pull requests.
 
-The verification run for this README revision found **177 server tests and 103 client tests (280 total)**; lint and the Vite production build also passed.
+The verification run for this README revision found **177 server tests and 112 client tests (289 total)**; lint and the Vite production build also passed.
 
 ## Deployment
 
@@ -244,13 +247,25 @@ The frontend is hosted on Vercel, the Express service on Render, and PostgreSQL 
 
 See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the demo workflow and seeded accounts. The simultaneous last-seat scenario is available in [`scripts/concurrency-demo.mjs`](scripts/concurrency-demo.mjs); it expects the demo data and `API_URL` and `DEMO_PASSWORD` environment variables.
 
+## Screenshots
+
+These screenshots use local demo records and the real API.
+
+| Project discovery | Teammate matching |
+| --- | --- |
+| ![Project discovery with search, filters and project cards](docs/screenshots/project-discovery.png) | ![Teammate match with a score breakdown and reasons](docs/screenshots/teammate-matches.png) |
+
+| Skill trends on desktop | Skill trends on mobile |
+| --- | --- |
+| ![Skill trends table on desktop](docs/screenshots/skill-trends.png) | ![Skill trends stacked by skill on mobile](docs/screenshots/skill-trends-mobile.png) |
+
+The trends page uses the `skill_demand_supply` SQL view. The data engineering analysis is in [the query plan notes](docs/performance-notes.md).
+
 ## Known limitations
 
-- A trends page was **not built**. The authenticated `GET /api/analytics/skill-demand` endpoint reads the `skill_demand_supply` SQL view; [docs/performance-notes.md](docs/performance-notes.md) records the data engineering analysis.
 - There is no password reset or email sending.
 - Free hosting may sleep when idle.
 - There is no admin role or admin panel.
-- Screenshots: **not added yet**.
 
 ## Acknowledgements and AI usage
 

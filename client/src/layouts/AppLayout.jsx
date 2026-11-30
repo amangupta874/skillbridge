@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Button from '../components/Button.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
@@ -11,7 +11,6 @@ export default function AppLayout() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(null);
   const menuId = useId();
-  const navigate = useNavigate();
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -19,7 +18,6 @@ export default function AppLayout() {
     setLogoutError(null);
     try {
       await logout();
-      navigate('/login');
     } catch (error) {
       setLogoutError(error);
     } finally {
@@ -34,6 +32,7 @@ export default function AppLayout() {
     { to: '/applications', label: 'My applications' },
     { to: '/exchanges', label: 'Exchanges' },
     { to: '/people', label: 'People' },
+    { to: '/trends', label: 'Trends' },
   ];
 
   const profileUrl = user?.id ? `/users/${user.id}` : '/profile/edit';
@@ -43,23 +42,23 @@ export default function AppLayout() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 xl:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Logo */}
-            <div className="flex items-center gap-3 lg:gap-6">
+            <div className="flex items-center gap-3 xl:gap-4">
               <Link to="/" className="text-xl font-bold text-indigo-700 tracking-tight">
                 SkillBridge
               </Link>
 
               {/* Desktop Nav Links */}
-              <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+              <nav aria-label="Main navigation" className="hidden xl:flex items-center">
                 {navLinks.map((link) => (
                   <NavLink
                     key={link.to}
                     to={link.to}
                     end={link.to === '/'}
                     className={({ isActive }) =>
-                      `px-2 py-2 lg:px-3 rounded-lg text-sm font-medium transition-colors ${
+                      `whitespace-nowrap px-2 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-indigo-50 text-indigo-700 font-semibold'
                           : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
@@ -73,10 +72,10 @@ export default function AppLayout() {
             </div>
 
             {/* Desktop User Actions */}
-            <div className="hidden lg:flex items-center gap-4">
+            <div className="hidden xl:flex items-center gap-3 whitespace-nowrap">
               <Link to="/projects/new" className="text-sm font-medium text-indigo-700 hover:text-indigo-900">Create project</Link>
               {user && (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <Link
                     to={profileUrl}
                     className="flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-indigo-700 transition-colors"
@@ -85,7 +84,7 @@ export default function AppLayout() {
                     <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 border border-indigo-200">
                       {userInitial}
                     </span>
-                    <span className="hidden max-w-[140px] truncate lg:inline">
+                    <span className="max-w-[104px] truncate">
                       {user.fullName || user.email}
                     </span>
                   </Link>
@@ -96,7 +95,7 @@ export default function AppLayout() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 lg:gap-0">
+            <div className="flex items-center gap-2 xl:gap-0">
               <NotificationBell onClick={() => setMobileMenuOpen(false)} />
               <button
                 type="button"
@@ -104,7 +103,7 @@ export default function AppLayout() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls={menuId}
                 aria-label="Toggle navigation menu"
-                className="lg:hidden p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="xl:hidden p-2 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 <span aria-hidden="true" className="block size-6 text-center text-xl font-bold leading-none">
                   {mobileMenuOpen ? '✕' : '☰'}
@@ -115,7 +114,7 @@ export default function AppLayout() {
         </div>
 
         {/* Mobile Dropdown Menu */}
-        <nav id={menuId} aria-label="Mobile navigation" hidden={!mobileMenuOpen} className="lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1 shadow-md [overflow-wrap:anywhere]">
+        <nav id={menuId} aria-label="Mobile navigation" hidden={!mobileMenuOpen} className="xl:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1 shadow-md [overflow-wrap:anywhere]">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}

@@ -2,7 +2,7 @@
 
 Stack: React 18, React Router 6, TanStack Query 5, axios, react-hook-form + zod, Tailwind 4. JavaScript only. Plain Tailwind classes, no UI library.
 Design: clean and calm. Primary indigo-600, neutral slate, success green, danger red, warning amber. Rounded-lg cards with a subtle border, max content width `max-w-6xl`,
-system font stack. Mobile first: every page must work at 360 px wide; navbar collapses to a menu button below `md`.
+system font stack. Mobile first: every page must work at 360 px wide; the navbar uses the compact menu below `xl` (1280 px).
 
 ## API client (`src/api/client.js`)
 ```js
@@ -38,13 +38,13 @@ export function fieldErrorsFromApiError(error) {
 ```
 Feature API files (`src/api/projects.js` etc.) export small functions returning `response.data.data` (lists return `{ items: response.data.data, meta: response.data.meta }`).
 Query keys: `['me']`, `['projects', filters]`, `['project', id]`, `['applications', 'mine', filters]`, `['applications', projectId, filters]`, `['exchanges', filters]`,
-`['matches', projectId]`, `['notifications', filters]`, `['notifications', 'unread']`, `['skills', query]`, `['lookups']`, `['user', id]`, `['users', filters]`.
+`['matches', projectId]`, `['notifications', filters]`, `['notifications', 'unread']`, `['skills', query]`, `['lookups']`, `['user', id]`, `['users', filters]`, `['analytics', 'skill-demand']`.
 After every mutation call `queryClient.invalidateQueries` for the affected keys. Never keep server data in `useState`.
 
 ## Auth flow
 `AuthProvider` runs `useQuery(['me'], getCurrentUser, { retry: false })`; 401 means "logged out", not an error banner. Exposes `{ user, isLoading, login, register, logout }`.
 `ProtectedRoute` shows a spinner while loading, redirects to `/login` (remembering the target in router state) when logged out.
-After login/register go to the remembered target or `/`. Logout clears the query cache (`queryClient.clear()`) then goes to `/login`.
+After sign-in or registration, restore the remembered URL, including its query string and fragment. Logout sets the session query to `null`, clears private cached data and lets the route guard redirect to sign-in.
 A global response check: any 401 on a non-auth request clears `['me']` so the user lands on the login page with the message "Your session expired".
 
 ## Routes and pages
@@ -52,7 +52,7 @@ A global response check: any 401 on a non-auth request clears `['me']` so the us
 |---|---|---|---|
 | `/login`, `/register` | auth forms | public (redirect home if logged in) | inline field errors, submit disabled while pending, generic error banner |
 | `/` | Dashboard | logged in | "Recommended projects" (open projects needing my skills), my pending applications, incoming exchange requests, 5 recent notifications, quick links |
-| `/projects` | Discovery | logged in | search box, filters (skills multi-select, category, difficulty, open seats toggle, sort), grid of `ProjectCard`, pagination, "No projects match your filters" + Clear filters button |
+| `/projects` | Discovery | logged in | search box, filters (skills multi-select, category, difficulty, status, open seats toggle, sort), grid of `ProjectCard`, pagination, "No projects match your filters" + Clear filters button |
 | `/projects/new`, `/projects/:id/edit` | Project form | logged in; edit owner only | all fields, skill rows with minimum level, status choice (Draft/Open) |
 | `/projects/:id` | Project detail | logged in | description, required skills, seats left bar, owner, members, links; buttons by `myRole`/`myApplication`: Apply (dialog with message), Withdraw, Edit, Change status, "View applications", "Find teammates" |
 | `/projects/:id/applications` | Review queue | owner | list `Application` with applicant card (top skills), message, Accept/Reject buttons (only when allowed), status filter |
@@ -64,7 +64,7 @@ A global response check: any 401 on a non-auth request clears `['me']` so the us
 | `/profile/edit` | Edit profile | logged in | basic info, links, interests, skills with level, learning goals; each section saves independently with success toast |
 | `/exchanges` | Exchanges | logged in | tabs Incoming / Outgoing / All; action buttons come from `allowedTransitions` (Accept, Reject, Cancel, Mark completed) |
 | `/notifications` | Notifications | logged in | list, unread highlighted, "Mark all read", click opens `link` and marks read |
-| `/trends` | Skill trends | logged in | table/bars from `/analytics/skill-demand` (demand vs supply) |
+| `/trends` | Skill trends | logged in | up to 20 skills from `/analytics/skill-demand` in server order, shown in a desktop table and stacked mobile rows |
 | `*` | Not found | any | friendly 404 with link home |
 
 ## Shared components (`src/components`)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -17,10 +17,10 @@ import PageState from '../components/PageState.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 const LINK_TYPES = [
-  { value: 'github', label: 'GitHub' },
-  { value: 'linkedin', label: 'LinkedIn' },
-  { value: 'portfolio', label: 'Portfolio' },
-  { value: 'other', label: 'Other' },
+  { value: 'GITHUB', label: 'GitHub' },
+  { value: 'LINKEDIN', label: 'LinkedIn' },
+  { value: 'PORTFOLIO', label: 'Portfolio' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 function retrySave(event) {
@@ -89,9 +89,10 @@ export default function EditProfilePage() {
   const [isSavingGoals, setIsSavingGoals] = useState(false);
   const [errorGoals, setErrorGoals] = useState(null);
 
-  // Sync state when profileUser loads
+  const initializedProfile = useRef(null);
   useEffect(() => {
-    if (profileUser) {
+    if (profileUser && initializedProfile.current !== profileUser.id) {
+      initializedProfile.current = profileUser.id;
       setFullName(profileUser.fullName || '');
       setBio(profileUser.bio || '');
       setWeeklyHours(profileUser.weeklyHours != null ? String(profileUser.weeklyHours) : '');
@@ -153,7 +154,8 @@ export default function EditProfilePage() {
   // Section 2: Links
   const handleAddLink = () => {
     if (links.length >= 4) return;
-    setLinks([...links, { type: 'github', url: '' }]);
+    const nextType = LINK_TYPES.find(({ value }) => !links.some((link) => link.type === value));
+    if (nextType) setLinks([...links, { type: nextType.value, url: '' }]);
   };
 
   const handleLinkChange = (index, field, val) => {
@@ -169,13 +171,25 @@ export default function EditProfilePage() {
   const handleSaveLinks = async (e) => {
     e.preventDefault();
     if (isSavingLinks) return;
-    setIsSavingLinks(true);
     setErrorLinks(null);
-    setLinkFieldErrors({});
+    const submittedLinks = links.map(({ type, url }) => ({ type, url: url.trim() }));
+    const validationErrors = {};
+    const usedTypes = new Set();
+    submittedLinks.forEach(({ type, url }, index) => {
+      if (!url.startsWith('https://') || !URL.canParse(url)) {
+        validationErrors[`links.${index}.url`] = 'Enter a valid HTTPS link.';
+      }
+      if (usedTypes.has(type)) {
+        validationErrors[`links.${index}.type`] = 'Choose a different link type.';
+      }
+      usedTypes.add(type);
+    });
+    setLinkFieldErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
 
+    setIsSavingLinks(true);
     try {
-      const validLinks = links.filter((l) => l.url.trim().length > 0);
-      await updateProfile({ links: validLinks });
+      await updateProfile({ links: submittedLinks });
       queryClient.invalidateQueries({ queryKey: ['user', userId] });
       notifySuccess('Profile links saved successfully');
     } catch (err) {
@@ -378,7 +392,7 @@ export default function EditProfilePage() {
           <CardTitle>2. Links</CardTitle>
           <CardDescription>Add links to your GitHub profile, LinkedIn, personal website, or portfolio (up to 4).</CardDescription>
         </CardHeader>
-        <form onSubmit={handleSaveLinks}>
+        <form onSubmit={handleSaveLinks} noValidate>
           <fieldset disabled={isSavingLinks} className="min-w-0">
             <CardContent className="space-y-4">
               {errorLinks && <ErrorBanner error={errorLinks} onRetry={retrySave} />}

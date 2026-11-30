@@ -18,6 +18,7 @@ function filtersFromParams(params) {
     ...(params.get('skillIds') && { skillIds: params.get('skillIds') }),
     ...(params.get('categoryId') && { categoryId: params.get('categoryId') }),
     ...(params.get('difficulty') && { difficulty: params.get('difficulty') }),
+    ...(params.get('status') && { status: params.get('status') }),
     ...(params.get('hasOpenSeats') && { hasOpenSeats: params.get('hasOpenSeats') }),
     ...(params.get('sort') && { sort: params.get('sort') }),
     ...(params.get('page') && { page: params.get('page') }),

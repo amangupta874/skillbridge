@@ -6,7 +6,7 @@
 
 | Path in `client/src` | Responsibility |
 | --- | --- |
-| `api/` | Shared Axios client and feature methods for auth, users, projects, applications, exchanges, matching, notifications, skills and lookups. |
+| `api/` | Shared Axios client and feature methods for auth, users, projects, applications, exchanges, matching, notifications, analytics, skills and lookups. |
 | `context/` | `AuthContext.jsx` exposes the current user, session state and auth actions through `useAuth`. |
 | `layouts/` | `AuthLayout` is the shell for sign-in and registration. `AppLayout` provides responsive navigation, profile and logout controls, the notification bell and an outlet for the signed-in pages. |
 | `pages/` | Route-level views that fetch data, handle mutations and compose UI components. |
@@ -25,9 +25,9 @@ The Axios response interceptor turns failures into `ApiError` with `status`, `co
 
 ## Authentication and route protection
 
-`AuthProvider` starts a `['me']` query against `GET /api/auth/me`. The auth helper converts a 401 to a signed-out result. Other failures surface as a session error with Retry. Sign-in and registration populate `['me']` from the returned user. Successful logout calls the API, clears the query cache and sets `['me']` to `null`. A 401 intercepted on a request other than login, register or `/auth/me` also sets `['me']` to `null`.
+`AuthProvider` starts a `['me']` query against `GET /api/auth/me`. The auth helper converts a 401 to a signed-out result. Other failures surface as a session error with Retry. Sign-in and registration populate `['me']` from the returned user. On successful logout, the provider sets `['me']` to `null` in place so the active auth observer updates, then removes private query and mutation data. A 401 from a protected request follows that same cache path and shows a session-expired message.
 
-`ProtectedRoute` waits for the session check before mounting `AppLayout`. It shows a spinner during the check and a retryable error when the check fails without a user. An anonymous visitor is sent to `/login` with the attempted location in router state. The auth flow returns to its pathname after sign-in or registration when that state is present, otherwise to `/`. The sign-in and register routes use `AuthLayout`, which also sends signed-in users back into the app.
+`ProtectedRoute` waits for the session check before mounting `AppLayout`. It shows a spinner during the check and a retryable error when the check fails without a user. An anonymous visitor is sent to `/login` with the attempted location in router state. The auth flow returns to that full location after sign-in or registration when that state is present, otherwise to `/`. The sign-in and register routes use `AuthLayout`, which also sends signed-in users back into the app.
 
 Project edit, application review and teammate matches each fetch project detail and check `myRole === 'OWNER'`. The application queue and matches queries are enabled only for the owner, and the edit form also blocks completed and archived projects. The corresponding server services check ownership using the authenticated caller. That protects the endpoint even when someone calls it directly or when the UI has stale data.
 
@@ -51,6 +51,7 @@ Project edit, application review and teammate matches each fetch project detail 
 | `/exchanges` | `ExchangesPage` filters paginated requests by direction and status. `ExchangeCard` shows the other student's profile link, the two skills, the message and the available actions. |
 | `/people` | `PeoplePage` searches by student name and filters by skill. Paginated cards show the student's college, top skills and profile link. |
 | `/notifications` | `NotificationsPage` offers an unread-only filter, pagination and Mark all as read. `NotificationList` shows the API's message and link with a relative timestamp and marks an unread item before navigating on a normal click. |
+| `/trends` | `TrendsPage` reads the top 20 skills from the analytics API. It displays open-project demand, known skills and learning goals in a table on desktop and stacked rows on mobile. |
 | `*` | `NotFoundPage` in `PlaceholderPage.jsx` renders the 404 heading and a home link. |
 
 ## Forms and server field errors
@@ -83,7 +84,7 @@ The tests cover route redirects and owner gating, validation and payloads, error
 4. **How was accessibility handled?** Fields have labels and linked errors, controls have visible focus, and the mobile menu exposes its expanded state. Dialogs have accessible names, trap Tab focus, support Escape when closable and return focus to the opener when possible.
 5. **How are errors shown?** The Axios interceptor provides an `ApiError`. Forms put recognized validation errors beneath their fields, and pages and mutations show general failures through banners or toasts, often with Retry.
 6. **Why is there no sample-data fallback?** The live UI uses API results. Showing an empty state for an empty result and an error for a failed request makes it clear whether the service returned results or the request needs a retry.
-7. **How are routes protected?** The app waits for `/auth/me`, then `ProtectedRoute` renders the signed-in shell or redirects to `/login` with the attempted location in state. The auth flow uses its pathname when returning.
+7. **How are routes protected?** The app waits for `/auth/me`, then `ProtectedRoute` renders the signed-in shell or redirects to `/login` with the attempted location in state. The auth flow restores its pathname, query string and fragment.
 8. **How are owner-only pages protected, and why does the server still check?** Each owner page checks the project's `myRole`. Review and matching defer their data requests until it is `OWNER`. The server independently verifies the authenticated caller because someone can send requests outside the UI and client data can go stale.
 9. **How do filters stay in the URL?** Project discovery reads and writes them using `useSearchParams` and builds the query key and request from the URL. A filter change resets the page to one, and copied URLs or reloads restore the selection. Other lists such as People keep their filters in component state.
 10. **What do the tests prove?** Given mocked API or auth results, the client renders the expected controls and messages, submits the expected payloads and navigates as intended. The tests also check keyboard focus behavior and the shape of the rewrite config.

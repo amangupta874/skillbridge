@@ -5,15 +5,15 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] Day 1 fork, clone, install, run verify
 - [x] 2 client foundation: api client, AuthProvider, ProtectedRoute, layouts, shared components (plan D3 client)
 - [x] 3 login and register pages + client tests (plan D4 client)   - [x] 4 dashboard shell, navbar, public profile page
-- [x] 5 SkillPicker + edit profile page (plan D5 client)          - [ ] 6 frontend config is already in main (vercel.json from PR 11); Vercel deployment pending
-- [ ] 7 review (plan D7)                                           - [x] 8 ProjectCard, filters, pagination wired to projects API
+- [x] 5 SkillPicker + edit profile page (plan D5 client)          - [x] 6 Vercel deployment and live /api rewrite verified
+- [x] 7 review (plan D7)                                           - [x] 8 ProjectCard, filters, pagination wired to projects API
 - [x] 9 discovery page + project detail (plan D9)                  - [x] 10 project form + my projects (plan D10)
 - [x] 11 applications UI (plan D13)                                - [x] 12 exchanges UI + people (plan D16)
 - [x] 13 matching UI (plan D18)                                    - [x] 14 notifications UI + redeploy frontend (plan D19 client)
-- [ ] 15 dashboard done, trends page pending (plan D20 client)                 - [x] 16 frontend polish (plan D23)
-- [x] 17 accessibility + client tests (plan D24)                   - [ ] 18 live regression
-- [ ] 19 frontend fixes          - [ ] 20 README + screenshots (plan D27)
-- [ ] 21 FEATURE FREEZE          - [ ] 22-31 buffer, rehearsal, code defence, final checks
+- [x] 15 dashboard and skill trends page (plan D20 client)                 - [x] 16 frontend polish (plan D23)
+- [x] 17 accessibility + client tests (plan D24)                   - [x] 18 live regression on the current deployment
+- [x] 19 frontend fixes          - [x] 20 README and screenshots (plan D27)
+- [ ] 21 feature freeze, pending production rollout          - [ ] 22–31 final live checks, teammate rehearsal and submission
 
 ## Notes per task (files, tests added, manual checks, issues)
 - Day 1: Created branch feature/frontend-day1. Installed workspace dependencies (`npm install`). Executed baseline lint (`oxlint` + `eslint`), unit/smoke tests (`vitest run` on client and server), and production build (`vite build`). All checks passed green (`npm run verify`).
@@ -40,3 +40,13 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
   - Role-based tests cover both dialogs, mobile menu expansion, the email error description, and the sign-in, register, and 404 titles. `npm run verify` passed (175 server tests, 103 client tests, lint and build). Visually checked sign-in, register, and 404 at 360 px in Chrome. Browser follow-up: signed-in views at 360 px and measured colour contrast, including error, focus, disabled, badge and notification styles.
 
 - [x] 2026-11-28 client code defence prep. Added [CODE_TOUR_CLIENT.md](CODE_TOUR_CLIENT.md) with the source layout, request and session flow, all routed views, form errors, actions, deployment, tests and 12 defence questions. Checked the tour against the client source, server ownership and cookie code, and Vercel config. Confirmed the clean `main` baseline with `npm ci`, Prisma generation and `npm run verify` (175 server tests, 103 client tests, lint and build).
+
+
+## 30 November 2026 submission work
+
+- Confirmed the live Vercel SPA rewrite, API health, and authenticated analytics. In two Chrome sessions, verified registration, sign-in, profile updates, project discovery and the draft/edit/publish flow, matching and owner access, apply/withdraw/reapply/accept, membership, exchanges, and notifications. The deployed client required a refresh after logout and still uses lowercase profile link types. The production QA project was archived.
+- Added protected `/trends` with the existing analytics endpoint, server order, an accessible desktop table, stacked mobile rows, loading, empty and retry states.
+- Fixed logout and session expiry by retaining the active session query while clearing private data. Sign-in and registration now restore the full protected URL. Fixed profile link validation and preservation of independent section edits, aligned the skill-level picker with the server enum, added the documented project status filter, disambiguated the exchange cancellation prompt, and kept the compact navbar at tablet widths.
+- The first local server test run reached the development database even with a separate `.env.test`. Reseeded the local catalogue and explicitly passed the test database URL to Prisma for subsequent verification. The README documents that invocation.
+- On Node 22 and isolated PostgreSQL 16, `npm run verify` passed (177 server tests, 112 client tests, lint and build). All 18 routes were checked at 360, 768, 1024, 1280 and 1440 px, with axe checks on trends at desktop and mobile widths. The README includes four screenshots from local demo data.
+- The final checklist records browser coverage, screenshots, the production deployment still due, and the remaining teammate rehearsal. See [today-checklist.md](today-checklist.md).

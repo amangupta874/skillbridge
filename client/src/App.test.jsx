@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import App, { createQueryClient } from './App.jsx';
 import * as authApi from './api/auth.js';
 import { getNotifications } from './api/notifications.js';
+import { getSkillDemand } from './api/analytics.js';
 
 vi.mock('./api/auth.js', () => ({
   getCurrentUser: vi.fn(),
@@ -21,6 +22,8 @@ vi.mock('./api/applications.js', () => ({ getMyApplications: vi.fn().mockResolve
 vi.mock('./api/exchanges.js', () => ({ getExchanges: vi.fn().mockResolvedValue({ items: [] }) }));
 vi.mock('./api/projects.js', () => ({ getProjects: vi.fn().mockResolvedValue({ items: [] }) }));
 vi.mock('./api/users.js', () => ({ getUserById: vi.fn().mockResolvedValue({ skills: [] }) }));
+
+vi.mock('./api/analytics.js', () => ({ getSkillDemand: vi.fn() }));
 
 describe('App Root and Navigation', () => {
   beforeEach(() => {
@@ -70,6 +73,32 @@ describe('App Root and Navigation', () => {
     });
     expect(await screen.findByRole('link', { name: /Jordan applied/ })).toHaveAttribute('href', '/projects/project-1/applications');
     expect(getNotifications).toHaveBeenCalledWith({ page: 1, limit: 5 });
+  });
+
+  it('clears signed-in data and returns to the full protected URL after signing in', async () => {
+    const user = { id: 'student', fullName: 'Alice Student', email: 'alice@example.com' };
+    authApi.getCurrentUser.mockResolvedValue(null);
+    authApi.login.mockResolvedValue(user);
+    authApi.logout.mockResolvedValue(undefined);
+    getSkillDemand.mockResolvedValue([]);
+    window.history.replaceState({}, '', '/trends?source=demo#counts');
+    const queryClient = createQueryClient();
+    render(<App client={queryClient} />);
+
+    await screen.findByRole('heading', { name: 'Sign in to your account' });
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: user.email } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'MyPassword1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('heading', { name: 'No skill trends yet' })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe('/trends?source=demo#counts');
+    expect(queryClient.getQueryData(['analytics', 'skill-demand'])).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to your account' })).toBeInTheDocument();
+    expect(queryClient.getQueryData(['me'])).toBeNull();
+    expect(queryClient.getQueryData(['analytics', 'skill-demand'])).toBeUndefined();
   });
 
   it('expands and collapses mobile navigation', async () => {

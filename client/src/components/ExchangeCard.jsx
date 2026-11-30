@@ -10,7 +10,7 @@ import { formatDate } from '../utils/date.js';
 const ACTIONS = {
   ACCEPTED: { label: 'Accept' },
   REJECTED: { label: 'Reject', title: 'Reject this request?', message: 'The sender will be told you declined this request.', danger: true },
-  CANCELLED: { label: 'Cancel', title: 'Cancel this exchange?', message: 'This exchange request will be cancelled.', danger: true },
+  CANCELLED: { label: 'Cancel exchange', title: 'Cancel this exchange?', message: 'This exchange request will be cancelled.', danger: true },
   COMPLETED: { label: 'Mark completed', title: 'Mark this exchange completed?', message: 'The other student will be notified.' },
 };
 

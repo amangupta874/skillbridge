@@ -32,7 +32,7 @@ export default function LoginPage() {
 
   // If already authenticated, redirect to destination or home
   if (user) {
-    const from = location.state?.from?.pathname || '/';
+    const from = location.state?.from || '/';
     return <Navigate to={from} replace />;
   }
 
@@ -42,7 +42,7 @@ export default function LoginPage() {
     setServerError(null);
     try {
       await login(values);
-      const from = location.state?.from?.pathname || '/';
+      const from = location.state?.from || '/';
       navigate(from, { replace: true });
     } catch (error) {
       const fieldErrors = fieldErrorsFromApiError(error);

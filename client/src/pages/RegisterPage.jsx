@@ -32,7 +32,7 @@ export default function RegisterPage() {
   });
 
   if (user) {
-    const from = location.state?.from?.pathname || '/';
+    const from = location.state?.from || '/';
     return <Navigate to={from} replace />;
   }
 
@@ -40,7 +40,7 @@ export default function RegisterPage() {
     setServerError(null);
     try {
       await authRegister(values);
-      const from = location.state?.from?.pathname || '/';
+      const from = location.state?.from || '/';
       navigate(from, { replace: true });
     } catch (error) {
       const fieldErrors = fieldErrorsFromApiError(error);
