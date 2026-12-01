@@ -271,4 +271,4 @@ The trends page uses the `skill_demand_supply` SQL view. The data engineering an
 
 The project uses React, React DOM, Vite, Tailwind CSS, React Router, TanStack Query, axios, react-hook-form, `@hookform/resolvers`, Zod, Express, Prisma, PostgreSQL, pino, pino-http, helmet, cors, cookie-parser, express-rate-limit, bcryptjs, dotenv, Vitest, Supertest, Testing Library, oxlint, ESLint, Prettier, and GitHub Actions.
 
-Claude by Anthropic was used for design and documentation. OpenAI Codex was used for implementation support. All code was reviewed and tested by the team.
+Claude by Anthropic was used for design and documentation. The interface mockups were designed with Google Stitch and implemented by the team with Codex's help. All code was reviewed and tested by the team.
