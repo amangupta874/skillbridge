@@ -216,3 +216,9 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
   - The 409 check for removing a skill used in a pending or accepted exchange is deferred until the exchanges module exists.
 - **Verification**:
   - `npm run verify` passed: lint clean, 62 server tests, 17 client tests, build OK.
+
+### 2 December 2026 platform improvements
+
+- Registration enforces bcrypt's 72-byte UTF-8 limit. Tests cover the exact boundary and sign-in for an existing account registered under the previous length rule.
+- Discovery computes available seats, sort order, totals and pages in PostgreSQL, with a 503-project regression test. The filters and returned project cards keep their existing API shape.
+- Prisma stays on 6.19.3 with patched transitive dependencies. A clean install, migration, catalogue and demo seeding, both npm audits and `npm run verify` passed.

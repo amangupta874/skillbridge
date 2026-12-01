@@ -1,6 +1,6 @@
 # 07. Frontend specification
 
-Stack: React 18, React Router 6, TanStack Query 5, axios, react-hook-form + zod, Tailwind 4. JavaScript only. Plain Tailwind classes, no UI library.
+Stack: React 18, React Router 7, TanStack Query 5, axios, react-hook-form + zod, Tailwind 4. JavaScript only. Plain Tailwind classes, no UI library.
 Design: clean and calm. Primary indigo-600, neutral slate, success green, danger red, warning amber. Rounded-lg cards with a subtle border, max content width `max-w-6xl`,
 system font stack. Mobile first: every page must work at 360 px wide; the navbar uses the compact menu below `xl` (1280 px).
 
