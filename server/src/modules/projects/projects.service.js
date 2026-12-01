@@ -1,13 +1,18 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma.js';
 import { badRequest, conflict, forbidden, notFound } from '../../utils/errors.js';
 import { getAllowedTransitions, PROJECT_TRANSITIONS } from './transitions.js';
 
-const projectInclude = {
+const projectListInclude = {
   category: { select: { id: true, name: true } },
   owner: { select: { id: true, fullName: true } },
   skills: { select: { skillId: true, minLevel: true, skill: { select: { id: true, name: true } } }, orderBy: { skillId: 'asc' } },
-  members: { select: { userId: true, joinedAt: true, user: { select: { fullName: true } } }, orderBy: { joinedAt: 'asc' } },
   _count: { select: { members: true } },
+};
+
+const projectInclude = {
+  ...projectListInclude,
+  members: { select: { userId: true, joinedAt: true, user: { select: { fullName: true } } }, orderBy: { joinedAt: 'asc' } },
 };
 
 function toProjectListItem(project) {
@@ -110,43 +115,77 @@ export async function updateProject(projectId, callerId, input) {
   return getProjectDetail(project, callerId);
 }
 
-export async function listProjects(callerId, input) {
-  const skillIds = input.skillIds ? input.skillIds.split(',').map(Number) : [];
-  const owned = input.mine === 'owned';
+function projectFilters(callerId, input) {
+  const filters = [];
   const memberStatuses = ['OPEN', 'IN_PROGRESS', 'COMPLETED'];
-  const where = {
-    ...(input.mine === 'owned' && { ownerId: callerId }),
-    ...(input.mine === 'member' && { members: { some: { userId: callerId } } }),
-    ...(input.mine === 'member' && { status: input.status ?? { in: memberStatuses } }),
-    ...(!owned && input.mine !== 'member' && { status: input.status ?? 'OPEN' }),
-    ...(owned && input.status && { status: input.status }),
-    ...(input.categoryId && { categoryId: input.categoryId }),
-    ...(input.difficulty && { difficulty: input.difficulty }),
-    ...(input.query && { OR: [
-      { title: { contains: input.query, mode: 'insensitive' } },
-      { description: { contains: input.query, mode: 'insensitive' } },
-    ] }),
-    ...(skillIds.length && { skills: { some: { skillId: { in: skillIds } } } }),
-  };
+  const defaultStatuses = input.mine === 'owned' ? [] : input.mine === 'member' ? memberStatuses : ['OPEN'];
+  const statuses = input.status ? [input.status] : defaultStatuses;
 
-  if (input.hasOpenSeats || input.sort === 'seats') {
-    const projects = await prisma.project.findMany({ where, include: projectInclude, take: 500 });
-    const filtered = input.hasOpenSeats
-      ? projects.filter((project) => project.maxTeamSize - 1 - project._count.members > 0)
-      : projects;
-    if (input.sort === 'oldest') filtered.sort((a, b) => a.createdAt - b.createdAt);
-    else if (input.sort === 'seats') filtered.sort((a, b) =>
-      (a.maxTeamSize - 1 - a._count.members) - (b.maxTeamSize - 1 - b._count.members) || a.id.localeCompare(b.id));
-    else filtered.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
-    const total = filtered.length;
-    const pageProjects = filtered.slice((input.page - 1) * input.limit, input.page * input.limit);
-    return { projects: pageProjects.map(toProjectListItem), page: input.page, limit: input.limit, total };
+  if (statuses.length) {
+    filters.push(Prisma.sql`p.status IN (${Prisma.join(statuses.map((status) => Prisma.sql`${status}::"ProjectStatus"`))})`);
   }
+  if (input.mine === 'owned') filters.push(Prisma.sql`p.owner_id = ${callerId}`);
+  if (input.mine === 'member') {
+    filters.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = ${callerId}
+    )`);
+  }
+  if (input.categoryId) filters.push(Prisma.sql`p.category_id = ${input.categoryId}`);
+  if (input.difficulty) filters.push(Prisma.sql`p.difficulty = ${input.difficulty}::"Level"`);
+  if (input.query) {
+    const pattern = `%${input.query}%`;
+    filters.push(Prisma.sql`(p.title ILIKE ${pattern} OR p.description ILIKE ${pattern})`);
+  }
+  if (input.skillIds) {
+    const skillIds = input.skillIds.split(',').map(Number);
+    filters.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM project_skills ps WHERE ps.project_id = p.id AND ps.skill_id IN (${Prisma.join(skillIds)})
+    )`);
+  }
+  return filters.length ? Prisma.sql`WHERE ${Prisma.join(filters, ' AND ')}` : Prisma.empty;
+}
 
-  const orderBy = input.sort === 'oldest' ? [{ createdAt: 'asc' }, { id: 'asc' }] : [{ createdAt: 'desc' }, { id: 'asc' }];
-  const [projects, total] = await Promise.all([
-    prisma.project.findMany({ where, include: projectInclude, orderBy, skip: (input.page - 1) * input.limit, take: input.limit }),
-    prisma.project.count({ where }),
-  ]);
-  return { projects: projects.map(toProjectListItem), page: input.page, limit: input.limit, total };
+export async function listProjects(callerId, input) {
+  const { page, limit } = input;
+  const offset = BigInt(page - 1) * BigInt(limit);
+  const filters = projectFilters(callerId, input);
+  const order = {
+    newest: Prisma.sql`created_at DESC, id ASC`,
+    oldest: Prisma.sql`created_at ASC, id ASC`,
+    seats: Prisma.sql`seats_left ASC, id ASC`,
+  }[input.sort];
+  const countSeats = input.hasOpenSeats || input.sort === 'seats';
+  const seats = countSeats
+    ? Prisma.sql`, p.max_team_size - 1 - (
+        SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id
+      ) AS seats_left`
+    : Prisma.empty;
+  const openSeats = input.hasOpenSeats ? Prisma.sql`WHERE seats_left > 0` : Prisma.empty;
+
+  // Read the page, total and hydrated cards from the same database snapshot.
+  return prisma.$transaction(async (tx) => {
+    const [projectPage] = await tx.$queryRaw`
+      WITH candidates AS (
+        SELECT p.id, p.created_at ${seats}
+        FROM projects p
+        ${filters}
+      ), matching AS (
+        SELECT * FROM candidates ${openSeats}
+      )
+      SELECT
+        ARRAY(SELECT id FROM matching ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}) AS ids,
+        (SELECT COUNT(*) FROM matching) AS total
+    `;
+    const projects = await tx.project.findMany({
+      where: { id: { in: projectPage.ids } },
+      include: projectListInclude,
+    });
+    const projectsById = new Map(projects.map((project) => [project.id, project]));
+    return {
+      projects: projectPage.ids.map((id) => toProjectListItem(projectsById.get(id))),
+      page,
+      limit,
+      total: Number(projectPage.total),
+    };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }

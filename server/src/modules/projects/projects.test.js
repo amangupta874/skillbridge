@@ -130,6 +130,42 @@ describe('projects endpoints', () => {
     expect(inProgress.body.data.map(({ id }) => id)).not.toContain(target.id);
   });
 
+  test('filters and sorts seats before paginating all matching projects', async () => {
+    const { owner, category } = await setup();
+    const member = await registerUser();
+    const projects = await prisma.project.createManyAndReturn({
+      data: Array.from({ length: 503 }, (_, index) => ({
+        ownerId: owner.user.id,
+        categoryId: category.id,
+        title: `Campus project ${index}`,
+        description: 'A project that can be discovered by students.',
+        difficulty: 'BEGINNER',
+        status: 'OPEN',
+        maxTeamSize: [0, 501, 502].includes(index) ? 2 : 4,
+      })),
+      select: { id: true, title: true },
+    });
+    const full = projects.find(({ title }) => title === 'Campus project 0');
+    await prisma.projectMember.create({ data: { projectId: full.id, userId: member.user.id } });
+
+    const first = await owner.agent.get('/api/projects?hasOpenSeats=true&sort=seats&limit=2');
+    expect(first.status).toBe(200);
+    expect(first.body.meta).toEqual({ page: 1, limit: 2, total: 502, totalPages: 251 });
+    const firstIds = projects.filter(({ title }) => /50[12]$/.test(title)).map(({ id }) => id).sort();
+    expect(first.body.data.map(({ id }) => id)).toEqual(firstIds);
+    expect(first.body.data.map(({ seatsLeft }) => seatsLeft)).toEqual([1, 1]);
+
+    const next = await owner.agent.get('/api/projects?hasOpenSeats=true&sort=seats&limit=2&page=2');
+    expect(next.body.data.map(({ seatsLeft }) => seatsLeft)).toEqual([3, 3]);
+    const beyond = await owner.agent.get('/api/projects?hasOpenSeats=true&sort=seats&limit=2&page=252');
+    expect(beyond.body.data).toEqual([]);
+    expect(beyond.body.meta.total).toBe(502);
+
+    const withFull = await owner.agent.get('/api/projects?sort=seats&limit=1');
+    expect(withFull.body.data[0]).toMatchObject({ id: full.id, seatsLeft: 0 });
+    expect(withFull.body.meta.total).toBe(503);
+  });
+
   test('filters projects owned or joined by the caller', async () => {
     const { owner, category, skill } = await setup();
     const member = await registerUser();
