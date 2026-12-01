@@ -28,7 +28,7 @@ Versions below are the package manifest ranges; Node and PostgreSQL versions are
 | Runtime and database | Node.js `>=22` (CI uses 22); PostgreSQL 16 |
 | Server | Express `^5.3.0`, Prisma and `@prisma/client` `^6.19.3`, Zod `^4.6.7` |
 | Server security and logging | bcryptjs `^3.0.3`, helmet `^8.3.0`, cors `^2.8.6`, cookie-parser `^1.4.7`, express-rate-limit `^8.7.1`, pino `^10.4.0`, pino-http `^11.0.0`, dotenv `^18.0.9` |
-| Client | React and React DOM `^18.3.1`, Vite `^8.3.4`, React Router DOM `^6.30.6`, TanStack Query `^5.104.5`, axios `^1.20.0`, react-hook-form `^7.91.0`, `@hookform/resolvers` `^5.9.2`, Zod `^4.6.7`, Tailwind CSS and `@tailwindcss/vite` `^4.3.3` |
+| Client | React and React DOM `^18.3.1`, Vite `^8.3.4`, React Router DOM `^7.18.7`, TanStack Query `^5.104.5`, axios `^1.20.0`, react-hook-form `^7.91.0`, `@hookform/resolvers` `^5.9.2`, Zod `^4.6.7`, Tailwind CSS and `@tailwindcss/vite` `^4.3.3` |
 | Quality | Vitest `^5.0.5`, Supertest `^7.3.1`, Testing Library `^16.3.3`, oxlint `^1.88.0`, ESLint `^9`, GitHub Actions |
 
 ## Architecture

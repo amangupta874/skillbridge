@@ -34,7 +34,7 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 - The submission branch includes `/trends` backed by authenticated `GET /api/analytics/skill-demand`. The current production client predates that branch.
 - There is no password reset or email sending, and there is no admin role or admin panel.
 - Free hosting may sleep while idle.
-- `npm audit --omit=dev` reports 6 vulnerabilities (4 high, 2 moderate); available fixes require major upgrades beyond the pinned Prisma 6 and React Router 6 versions. See `docs/security-notes.md`.
+- The 2 December dependency update cleared the six previously reported npm audit entries. See `docs/security-notes.md`.
 
 ## Verification log
 2026-11-03: npm run verify -> PASS (oxlint, eslint, vitest server 14/14, vitest client 3/3, vite build)

@@ -30,7 +30,7 @@ seatsTaken = 1 + member count; seatsLeft = maxTeamSize - seatsTaken; isFull = se
 ## Auth and account
 | Endpoint | Body / query | Response | Rules |
 |---|---|---|---|
-| POST `/auth/register` (Public, rate limited) | `{ fullName 2..80, email, password 8..72 with a letter and a digit }` | 201 `CurrentUser` + sets cookie | email trimmed and lower-cased; duplicate = 409 `DUPLICATE`; password hashed (bcryptjs cost 12) |
+| POST `/auth/register` (Public, rate limited) | `{ fullName 2..80, email, password at least 8 characters and at most 72 UTF-8 bytes, with a letter and a digit }` | 201 `CurrentUser` + sets cookie | email trimmed and lower-cased; duplicate = 409 `DUPLICATE`; password hashed (bcryptjs cost 12) |
 | POST `/auth/login` (Public, rate limited) | `{ email, password }` | 200 `CurrentUser` + sets cookie | wrong email OR password = 401 "Invalid email or password" (same message) |
 | POST `/auth/logout` | none | 204, clears cookie | deletes the session row |
 | GET `/auth/me` | none | 200 `CurrentUser` | 401 if no/expired session |

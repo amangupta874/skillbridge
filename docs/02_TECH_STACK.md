@@ -17,7 +17,7 @@ Versions below were installed and tested together (server tests, client tests, c
 | dotenv-cli | 8.x | `db:reset:test` script |
 
 ## Client (`client/`)
-react 18.3, react-dom 18.3, react-router-dom 6.30 (use `BrowserRouter`, `Routes`, `Route`, `Link`, `useNavigate`), @tanstack/react-query 5,
+react 18.3, react-dom 18.3, react-router-dom 7.18 (use `BrowserRouter`, `Routes`, `Route`, `Link`, `useNavigate`), @tanstack/react-query 5,
 axios 1, react-hook-form 7, **@hookform/resolvers 5** (v6 fails to install), zod 4, tailwindcss 4 + @tailwindcss/vite
 (CSS entry is just `@import "tailwindcss";`, there is NO `tailwind.config.js`), vite 8 + @vitejs/plugin-react 6,
 vitest 5 + jsdom + @testing-library/react 16 + user-event 14, oxlint (client lint: `oxlint src`).
@@ -27,7 +27,7 @@ Vite proxies `/api` to `http://localhost:4000`, so in development the browser se
 ```
 npm install                                   # root, installs both workspaces
 cd client && npm i react@18.3.1 react-dom@18.3.1        # install the pair in one command
-npm i react-router-dom@6 @tanstack/react-query@5 axios react-hook-form@7 @hookform/resolvers@5 zod@4
+npm i react-router-dom@7 @tanstack/react-query@5 axios react-hook-form@7 @hookform/resolvers@5 zod@4
 npm i -D tailwindcss@4 @tailwindcss/vite@4 vitest jsdom @testing-library/react@16 @testing-library/jest-dom @testing-library/user-event
 ```
 

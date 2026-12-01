@@ -63,3 +63,8 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - Integrated the upstream history for the Stitch restyle and kept the approved sidebar, dashboard, sign-in and shared components from the workspace redesign as the active frontend. The Stitch design notes describe that earlier visual pass.
 - On Node 22.23.5 and isolated PostgreSQL 16, `npm run verify` passed with 177 server tests, 114 client tests, lint and the production build. Chrome rechecked all 18 routes at 320, 360, 768, 1024 and 1440 pixels, including keyboard navigation, project filtering, matching, the owner review queue, applying and withdrawing.
 - The live Vercel root and `/trends` returned HTTP 200 and the proxied API health check passed. Public hosting was serving an earlier frontend bundle at the time of the check.
+
+## 2 December 2026 platform improvements
+
+- Added pagination to both My Projects tabs, with a return to the first page when a selected page disappears. The registration form now displays and validates the backend's 72-byte UTF-8 limit.
+- Updated the client to React Router 7.18.7. Chrome rechecked all 18 routes at five widths. The full suite passed with 117 client tests and 181 server tests.

@@ -17,7 +17,6 @@ function renderTrends() {
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter
         initialEntries={['/trends']}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Routes>
           <Route path="/trends" element={<TrendsPage />} />
