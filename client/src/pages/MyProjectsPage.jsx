@@ -6,6 +6,7 @@ import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
@@ -27,13 +28,7 @@ export default function MyProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My projects</h1>
-          <p className="mt-1 text-sm text-slate-700">Projects you own and projects you have joined.</p>
-        </div>
-        <Button onClick={() => navigate('/projects/new')}>Create project</Button>
-      </header>
+      <PageHeader title="My projects" description="Projects you own and projects you have joined." action={<Button onClick={() => navigate('/projects/new')}>Create project</Button>} />
       <div role="tablist" aria-label="My projects" className="flex gap-2 border-b border-slate-200">
         <button type="button" role="tab" aria-selected={tab === 'owned'} onClick={() => setTab('owned')} className={`border-b-2 px-4 py-2 text-sm font-medium ${tab === 'owned' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-700 hover:text-slate-900'}`}>Owned</button>
         <button type="button" role="tab" aria-selected={tab === 'joined'} onClick={() => setTab('joined')} className={`border-b-2 px-4 py-2 text-sm font-medium ${tab === 'joined' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-700 hover:text-slate-900'}`}>Joined</button>

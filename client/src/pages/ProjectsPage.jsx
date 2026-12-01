@@ -6,6 +6,7 @@ import ErrorBanner from '../components/ErrorBanner.jsx';
 import Pagination from '../components/Pagination.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import ProjectFilters from '../components/ProjectFilters.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import Button from '../components/Button.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
@@ -63,13 +64,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Discover projects</h1>
-          <p className="mt-1 text-sm text-slate-700">Find a project and bring your skills to a team.</p>
-        </div>
-        <Button onClick={() => navigate('/projects/new')}>Create project</Button>
-      </header>
+      <PageHeader title="Discover projects" description="Find a project and bring your skills to a team." action={<Button onClick={() => navigate('/projects/new')}>Create project</Button>} />
       <ProjectFilters filters={filters} onChange={updateFilters} onClear={clearFilters} />
       {isLoading ? (
         <div className="flex flex-col items-center gap-3 py-16" data-testid="projects-loading">

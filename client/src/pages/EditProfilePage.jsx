@@ -13,6 +13,7 @@ import Input from '../components/Input.jsx';
 import Spinner from '../components/Spinner.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import PageState from '../components/PageState.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
@@ -280,13 +281,7 @@ export default function EditProfilePage() {
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header with back to profile link */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Profile</h1>
-          <p className="text-sm text-slate-700 mt-1">
-            Manage your personal bio, availability, links, skills, and goals. Each section saves independently.
-          </p>
-        </div>
-        <Button to={`/users/${userId}`} variant="secondary" size="md">View Public Profile <span aria-hidden="true">&nbsp;&rarr;</span></Button>
+        <PageHeader title="Edit profile" description="Manage your personal bio, availability, links, skills, and goals. Each section saves independently." action={<Button to={`/users/${userId}`} variant="secondary" size="md">View Public Profile <span aria-hidden="true">&nbsp;&rarr;</span></Button>} />
       </div>
 
       {/* SECTION 1: Basic Information */}

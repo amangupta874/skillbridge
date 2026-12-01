@@ -11,6 +11,7 @@ import Spinner from '../components/Spinner.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Pagination from '../components/Pagination.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 const PAGE_SIZE = 12;
@@ -36,10 +37,7 @@ export default function PeoplePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Find people</h1>
-        <p className="mt-1 text-sm text-slate-700">Meet students by name or skill.</p>
-      </div>
+      <PageHeader title="Find people" description="Meet students by name or skill." />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input label="Search by name" name="query" value={query} onChange={(event) => changeQuery(event.target.value)} placeholder="Search students" />
         <Select label="Filter by skill" name="skillId" value={skillId} onChange={(event) => changeSkill(event.target.value)} disabled={skillsQuery.isLoading || Boolean(skillsQuery.error)}>
