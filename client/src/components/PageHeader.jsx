@@ -1,12 +1,25 @@
-export default function PageHeader({ title, description, action, eyebrow, className = '', tabIndex, titleTestId }) {
+import Icon from './Icon.jsx';
+
+export default function PageHeader({ title, description, icon, action, back }) {
   return (
-    <header className={`flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5 ${className}`}>
-      <div className="min-w-0">
-        {eyebrow && <p className="mb-1 text-xs font-medium uppercase tracking-wider text-ink-muted">{eyebrow}</p>}
-        <h1 className="page-title" tabIndex={tabIndex} data-testid={titleTestId}>{title}</h1>
-        {description && <p className="page-description mt-2 max-w-3xl text-sm sm:text-base">{description}</p>}
+    <header className="page-header">
+      {back && <div className="page-header-back">{back}</div>}
+      <div className="page-header-content">
+        <div className="page-header-title">
+          {icon && (
+            <span className="page-header-icon">
+              <Icon name={icon} />
+            </span>
+          )}
+          <div>
+            <h1 className="page-heading" tabIndex={-1}>
+              {title}
+            </h1>
+            {description && <p className="page-description">{description}</p>}
+          </div>
+        </div>
+        {action}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
     </header>
   );
 }

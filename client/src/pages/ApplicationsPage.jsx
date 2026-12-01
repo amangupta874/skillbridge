@@ -9,11 +9,11 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Pagination from '../components/Pagination.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { formatLabel } from '../utils/labels.js';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const statusOptions = [
   ['all', 'All'],
@@ -54,7 +54,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My applications" description="Track the projects you have applied to." tabIndex={-1} />
+      <PageHeader title="My applications" description="Track the projects you have applied to." icon="file" />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications by status">
         {statusOptions.map(([value, label]) => (
           <Button key={value} size="sm" variant={status === value ? 'primary' : 'secondary'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{label}</Button>

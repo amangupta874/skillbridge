@@ -5,12 +5,13 @@ export default function EmptyState({
   description,
   actionLabel,
   onAction,
+  actionTo,
   className = '',
   heading: Heading = 'h2',
 }) {
   return (
     <div
-      className={`rounded-lg border border-line p-8 text-center bg-white ${className}`}
+      className={`rounded-xl border border-dashed border-slate-300 bg-paper px-5 py-8 text-center ${className}`}
     >
       <Heading className="text-base font-semibold text-slate-800">{title}</Heading>
       {description && (
@@ -18,9 +19,9 @@ export default function EmptyState({
           {description}
         </p>
       )}
-      {actionLabel && onAction && (
+      {actionLabel && (onAction || actionTo) && (
         <div className="mt-4">
-          <Button variant="secondary" size="sm" onClick={onAction}>
+          <Button variant="secondary" size="sm" onClick={onAction} to={actionTo}>
             {actionLabel}
           </Button>
         </div>

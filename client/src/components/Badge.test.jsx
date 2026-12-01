@@ -10,21 +10,21 @@ describe('Badge Component', () => {
 
   it('applies variant-specific styling for status', () => {
     const { container: pendingContainer } = render(<Badge variant="PENDING">Pending</Badge>);
-    expect(pendingContainer.firstChild).toHaveClass('text-warning');
+    expect(pendingContainer.firstChild).toHaveClass('text-amber-700');
 
     const { container: acceptedContainer } = render(<Badge variant="ACCEPTED">Accepted</Badge>);
-    expect(acceptedContainer.firstChild).toHaveClass('text-success');
+    expect(acceptedContainer.firstChild).toHaveClass('text-emerald-700');
 
     const { container: rejectedContainer } = render(<Badge variant="REJECTED">Rejected</Badge>);
-    expect(rejectedContainer.firstChild).toHaveClass('text-danger');
+    expect(rejectedContainer.firstChild).toHaveClass('text-red-700');
   });
 
   it('applies skill level styling', () => {
     const { container: beginnerContainer } = render(<Badge variant="BEGINNER">Beginner</Badge>);
-    expect(beginnerContainer.firstChild).toHaveClass('bg-paper-soft');
+    expect(beginnerContainer.firstChild).toHaveClass('bg-slate-100');
 
     const { container: expertContainer } = render(<Badge variant="EXPERT">Expert</Badge>);
-    expect(expertContainer.firstChild).toHaveClass('text-success');
+    expect(expertContainer.firstChild).toHaveClass('text-emerald-800');
   });
 
   it('handles size prop', () => {

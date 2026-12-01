@@ -51,3 +51,15 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - The first local server test run reached the development database even with a separate `.env.test`. Reseeded the local catalogue and explicitly passed the test database URL to Prisma for subsequent verification. The README documents that invocation.
 - On Node 22 and isolated PostgreSQL 16, `npm run verify` passed (177 server tests, 112 client tests, lint and build). All 18 routes were checked at 360, 768, 1024, 1280 and 1440 px, with axe checks on trends at desktop and mobile widths. The README includes four screenshots from local demo data.
 - The final checklist records browser coverage, screenshots, the production deployment still due, and the remaining teammate rehearsal. See [today-checklist.md](today-checklist.md).
+
+## 1 December 2026 frontend redesign
+
+- Redesigned the responsive workspace navigation, dashboard, sign-in and registration, discovery, people, profiles, forms, review queues, notifications and skill trends. Dashboard counts use the existing paginated totals. Project discovery keeps selected filters in the URL and uses labeled checkboxes for required skills.
+- Chrome covered all 18 routes at 320, 360, 768, 1024 and 1440 pixels. Checked sidebar and tab keyboard controls, focus after navigation, project filtering, teammate matches, owner review, skill exchange navigation, and application submission and withdrawal against an isolated PostgreSQL demo database.
+- `npm run verify` passed with lint, 177 server tests, 114 client tests, and the production build.
+
+## 2 December 2026 integration and review
+
+- Integrated the upstream history for the Stitch restyle and kept the approved sidebar, dashboard, sign-in and shared components from the workspace redesign as the active frontend. The Stitch design notes describe that earlier visual pass.
+- On Node 22.23.5 and isolated PostgreSQL 16, `npm run verify` passed with 177 server tests, 114 client tests, lint and the production build. Chrome rechecked all 18 routes at 320, 360, 768, 1024 and 1440 pixels, including keyboard navigation, project filtering, matching, the owner review queue, applying and withdrawing.
+- The live Vercel root and `/trends` returned HTTP 200 and the proxied API health check passed. Public hosting was serving an earlier frontend bundle at the time of the check.

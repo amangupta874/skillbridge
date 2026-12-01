@@ -5,9 +5,9 @@ import { getProject } from '../api/projects.js';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import MatchCard from '../components/MatchCard.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import PageState from '../components/PageState.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 export default function ProjectMatchesPage() {
@@ -32,10 +32,12 @@ export default function ProjectMatchesPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <Link to={projectPath} className="text-sm font-medium text-indigo-700 hover:underline"><span aria-hidden="true">← </span>Back to project</Link>
-        <PageHeader className="mt-3" title={`Teammate matches for ${projectQuery.data.title}`} description="The score helps rank candidates. It does not predict how well you’ll work together." />
-      </header>
+      <PageHeader
+        title={`Teammate matches for ${projectQuery.data.title}`}
+        description="See which students meet your project’s skill requirements and how each score is calculated."
+        icon="people"
+        back={<Link to={projectPath} className="text-link"><span aria-hidden="true">←</span> Back to project</Link>}
+      />
       {matchesQuery.isLoading && <Spinner />}
       {matchesQuery.error && <ErrorBanner error={matchesQuery.error} onRetry={() => matchesQuery.refetch()} />}
       {matchesQuery.isSuccess && (

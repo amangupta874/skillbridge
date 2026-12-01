@@ -21,7 +21,7 @@ const Select = forwardRef(function Select(
         required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`block w-full min-w-0 rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 disabled:bg-slate-50 disabled:text-slate-700 ${error ? 'border-red-500 focus:outline-red-600' : 'border-slate-300 hover:border-slate-400'} ${className}`}
+        className={`block w-full min-w-0 rounded-[.625rem] border min-h-11 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 disabled:bg-slate-50 disabled:text-slate-700 ${error ? 'border-red-500 focus:outline-red-600' : 'border-control-line hover:border-indigo-500'} ${className}`}
         {...props}
       >
         {children}

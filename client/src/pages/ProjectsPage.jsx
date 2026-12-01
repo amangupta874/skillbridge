@@ -1,15 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { getProjects } from '../api/projects.js';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Pagination from '../components/Pagination.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import ProjectFilters from '../components/ProjectFilters.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
-import Button from '../components/Button.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const defaultLimit = '12';
 
@@ -29,7 +28,6 @@ function filtersFromParams(params) {
 
 export default function ProjectsPage() {
   usePageTitle('Projects');
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = filtersFromParams(searchParams);
   const page = Number(filters.page || 1);
@@ -64,7 +62,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Discover projects" description="Find a project and bring your skills to a team." action={<Button onClick={() => navigate('/projects/new')}>Create project</Button>} />
+      <PageHeader title="Discover projects" description="Bring your skills to a team and build something together." icon="compass" />
       <ProjectFilters filters={filters} onChange={updateFilters} onClear={clearFilters} />
       {isLoading ? (
         <div className="flex flex-col items-center gap-3 py-16" data-testid="projects-loading">
@@ -77,8 +75,8 @@ export default function ProjectsPage() {
         <EmptyState title="No projects match your filters" actionLabel="Clear filters" onAction={clearFilters} />
       ) : (
         <>
-          <p className="text-sm text-slate-700" aria-live="polite">{projectsPage.meta.total} projects found</p>
-          <ul role="list" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="text-sm text-slate-700" aria-live="polite">{projectsPage.meta.total} {projectsPage.meta.total === 1 ? 'project' : 'projects'} found</p>
+          <ul role="list" className="discovery-grid">
             {projectsPage.items.map((project) => <li key={project.id}><ProjectCard project={project} /></li>)}
           </ul>
           <Pagination page={Number(projectsPage.meta.page)} totalPages={projectsPage.meta.totalPages} onPageChange={changePage} />

@@ -5,6 +5,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getProject, updateProject } from '../api/projects.js';
 import { applyToProject, updateApplicationStatus } from '../api/applications.js';
+import Avatar from '../components/Avatar.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Badge from '../components/Badge.jsx';
 import Button from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
@@ -12,7 +14,6 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Modal from '../components/Modal.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import SkillBadge from '../components/SkillBadge.jsx';
 import Textarea from '../components/Textarea.jsx';
 import Spinner from '../components/Spinner.jsx';
@@ -112,92 +113,100 @@ export default function ProjectDetailPage() {
   const seatsUsedPercent = Math.min(100, Math.round((project.seatsTaken / project.maxTeamSize) * 100));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Link to="/projects" className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>Back to projects</Link>
-      <Card>
-        <PageHeader
-          eyebrow={project.category.name}
-          title={project.title}
-          tabIndex={-1}
-          action={project.myRole === 'OWNER' && <Button to={`/projects/${project.id}/edit`} variant="secondary">Edit</Button>}
-        />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Badge variant={project.status}>{formatLabel(project.status)}</Badge>
-          <Badge variant={project.difficulty}>{formatLabel(project.difficulty)}</Badge>
-        </div>
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold text-slate-900">About this project</h2>
-          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{project.description}</p>
-        </section>
-        <section className="mt-6">
-          <div className="flex items-center justify-between text-sm">
-            <h2 className="font-semibold text-slate-900">Team seats</h2>
-            <span className="text-slate-700">{project.seatsTaken} of {project.maxTeamSize} filled · {project.seatsLeft} left</span>
-          </div>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Team seats filled" aria-valuemin="0" aria-valuemax={project.maxTeamSize} aria-valuenow={project.seatsTaken}>
-            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${seatsUsedPercent}%` }} />
-          </div>
-        </section>
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold text-slate-900">Required skills</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {project.skills.map((skill) => <SkillBadge key={skill.id} skill={skill} level={formatLabel(skill.minLevel)} />)}
-          </div>
-        </section>
-        {project.myRole === 'OWNER' && projectStatusTransitions[project.status].length > 0 && (
-          <section className="mt-6 border-t border-slate-100 pt-5">
-            <h2 className="text-sm font-semibold text-slate-900">Project status</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {projectStatusTransitions[project.status].map((status) => (
-                <Button key={status} variant={status === 'ARCHIVED' ? 'danger' : 'secondary'} disabled={changeStatus.isPending} aria-haspopup="dialog" onClick={() => { changeStatus.reset(); setPendingStatus(status); }}>
-                  {formatLabel(status)}
-                </Button>
-              ))}
+    <div className="mx-auto max-w-6xl space-y-5">
+      <PageHeader
+        title={project.title}
+        description={project.category.name}
+        icon="folder"
+        back={<Link to="/projects" className="text-link"><span aria-hidden="true">←</span> Back to projects</Link>}
+        action={project.myRole === 'OWNER' && <Button to={`/projects/${project.id}/edit`} variant="secondary">Edit</Button>}
+      />
+      <div className="project-detail-grid">
+        <div className="project-detail-stack">
+          <Card as="section" className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={project.status}>{formatLabel(project.status)}</Badge>
+              <Badge variant={project.difficulty}>{formatLabel(project.difficulty)}</Badge>
             </div>
-          </section>
-        )}
-        {project.myRole === 'OWNER' ? (
-          <section className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
-            <Link to={`/projects/${project.id}/matches`} className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Find teammates</Link>
-            <Button to={`/projects/${project.id}/applications`} variant="secondary">View applications</Button>
-          </section>
-        ) : (
-          <section className="mt-6 border-t border-slate-100 pt-5">
-            {project.myApplication?.status === 'PENDING' ? (
-              <Button variant="secondary" aria-haspopup="dialog" onClick={() => { withdrawApplication.reset(); setConfirmWithdraw(true); }}>Withdraw application</Button>
-            ) : ['ACCEPTED', 'REJECTED'].includes(project.myApplication?.status) ? (
-              <Badge variant={project.myApplication.status}>{formatLabel(project.myApplication.status)}</Badge>
-            ) : project.status === 'OPEN' && !project.isFull ? (
-              <Button aria-haspopup="dialog" onClick={() => { setApplyError(null); setShowApplyDialog(true); }}>Apply</Button>
-            ) : (
-              <p className="text-sm text-slate-700">{project.isFull ? 'This project is full.' : 'This project is not accepting applications.'}</p>
-            )}
-          </section>
-        )}
-      </Card>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <Card>
-          <h2 className="text-base font-semibold text-slate-900">Project owner</h2>
-          <p className="mt-2 text-sm text-slate-700">{project.owner.fullName}</p>
-        </Card>
-        <Card>
-          <h2 className="text-base font-semibold text-slate-900">Team members</h2>
-          {project.members.length ? (
-            <ul role="list" className="mt-2 space-y-2">{project.members.map((member) => <li key={member.id} className="text-sm text-slate-700">{member.fullName}</li>)}</ul>
-          ) : <p className="mt-2 text-sm text-slate-700">No members have joined yet.</p>}
-        </Card>
+            <div>
+              <h2 className="text-lg font-bold">About this project</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{project.description}</p>
+            </div>
+            <div className="border-t border-line pt-5">
+              <h2 className="text-base font-bold">Required skills</h2>
+              {project.skills.length ? (
+                <ul role="list" className="mt-2 flex flex-wrap gap-2">
+                  {project.skills.map((skill) => <li key={skill.id}><SkillBadge skill={skill} level={skill.minLevel} /></li>)}
+                </ul>
+              ) : <p className="mt-2 text-sm text-slate-700">No required skills listed.</p>}
+            </div>
+          </Card>
+          {(project.hoursPerWeek != null || project.deadline || project.githubUrl || project.demoUrl) && (
+            <Card as="section">
+              <h2 className="text-lg font-bold">Project details</h2>
+              <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                {project.hoursPerWeek != null && <div><dt className="font-semibold">Time needed</dt><dd className="mt-1 text-slate-700">{project.hoursPerWeek} hours per week</dd></div>}
+                {project.deadline && <div><dt className="font-semibold">Deadline</dt><dd className="mt-1 text-slate-700">{new Date(project.deadline).toLocaleDateString()}</dd></div>}
+                {project.githubUrl && <div><dt className="font-semibold">GitHub</dt><dd className="mt-1"><a className="text-indigo-700 underline" href={project.githubUrl} target="_blank" rel="noreferrer">{project.githubUrl}</a></dd></div>}
+                {project.demoUrl && <div><dt className="font-semibold">Demo</dt><dd className="mt-1"><a className="text-indigo-700 underline" href={project.demoUrl} target="_blank" rel="noreferrer">{project.demoUrl}</a></dd></div>}
+              </dl>
+            </Card>
+          )}
+        </div>
+        <div className="project-detail-stack">
+          <Card as="section" className="space-y-4">
+            <div>
+              <h2 className="text-lg font-bold">Team seats</h2>
+              <p className="mt-1 text-sm text-slate-700">{project.seatsTaken} of {project.maxTeamSize} filled · {project.seatsLeft} left</p>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Team seats filled" aria-valuemin="0" aria-valuemax={project.maxTeamSize} aria-valuenow={project.seatsTaken}>
+                <div className="h-full rounded-full bg-indigo-600" style={{ width: `${seatsUsedPercent}%` }} />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              {project.myRole === 'OWNER' ? (
+                <>
+                  <Button to={`/projects/${project.id}/matches`}>Find teammates</Button>
+                  <Button to={`/projects/${project.id}/applications`} variant="secondary">View applications</Button>
+                </>
+              ) : project.myApplication?.status === 'PENDING' ? (
+                <Button variant="secondary" aria-haspopup="dialog" onClick={() => { withdrawApplication.reset(); setConfirmWithdraw(true); }}>Withdraw application</Button>
+              ) : ['ACCEPTED', 'REJECTED'].includes(project.myApplication?.status) ? (
+                <Badge variant={project.myApplication.status}>{formatLabel(project.myApplication.status)}</Badge>
+              ) : project.status === 'OPEN' && !project.isFull ? (
+                <Button aria-haspopup="dialog" onClick={() => { setApplyError(null); setShowApplyDialog(true); }}>Apply</Button>
+              ) : (
+                <p className="text-sm text-slate-700">{project.isFull ? 'This project is full.' : 'This project is not accepting applications.'}</p>
+              )}
+            </div>
+          </Card>
+          <Card as="section" className="space-y-4">
+            <div>
+              <h2 className="text-base font-bold">Project owner</h2>
+              <p className="mt-2 flex items-center gap-2 text-sm text-slate-700">
+                <Avatar name={project.owner.fullName} />{project.owner.fullName}
+              </p>
+            </div>
+            <div className="border-t border-line pt-4">
+              <h2 className="text-base font-bold">Team members</h2>
+              {project.members.length ? (
+                <ul role="list" className="mt-2 space-y-2">{project.members.map((member) => <li key={member.id} className="flex items-center gap-2 text-sm text-slate-700"><Avatar name={member.fullName} />{member.fullName}</li>)}</ul>
+              ) : <p className="mt-2 text-sm text-slate-700">No members have joined yet.</p>}
+            </div>
+          </Card>
+          {project.myRole === 'OWNER' && projectStatusTransitions[project.status].length > 0 && (
+            <Card as="section">
+              <h2 className="text-base font-bold">Project status</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {projectStatusTransitions[project.status].map((status) => (
+                  <Button key={status} variant="secondary" size="sm" disabled={changeStatus.isPending} aria-haspopup="dialog" onClick={() => { changeStatus.reset(); setPendingStatus(status); }}>
+                    {formatLabel(status)}
+                  </Button>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
       </div>
-      {(project.hoursPerWeek != null || project.deadline || project.githubUrl || project.demoUrl) && (
-        <Card>
-          <h2 className="text-base font-semibold text-slate-900">Project details</h2>
-          <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            {project.hoursPerWeek != null && <div><dt className="font-medium text-slate-700">Time needed</dt><dd className="mt-1 text-slate-800">{project.hoursPerWeek} hours per week</dd></div>}
-            {project.deadline && <div><dt className="font-medium text-slate-700">Deadline</dt><dd className="mt-1 text-slate-800">{new Date(project.deadline).toLocaleDateString()}</dd></div>}
-            {project.githubUrl && <div><dt className="font-medium text-slate-700">GitHub</dt><dd className="mt-1"><a className="break-all text-indigo-700 underline" href={project.githubUrl} target="_blank" rel="noreferrer">{project.githubUrl}</a></dd></div>}
-            {project.demoUrl && <div><dt className="font-medium text-slate-700">Demo</dt><dd className="mt-1"><a className="break-all text-indigo-700 underline" href={project.demoUrl} target="_blank" rel="noreferrer">{project.demoUrl}</a></dd></div>}
-          </dl>
-        </Card>
-      )}
       <ConfirmDialog
         open={Boolean(pendingStatus)}
         title={`Change project status to ${formatLabel(pendingStatus || '')}?`}

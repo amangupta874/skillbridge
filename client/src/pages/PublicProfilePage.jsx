@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getUserById } from '../api/users.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Card, { CardHeader, CardTitle, CardContent } from '../components/Card.jsx';
+import Avatar from '../components/Avatar.jsx';
 import Badge from '../components/Badge.jsx';
 import SkillBadge from '../components/SkillBadge.jsx';
 import Button from '../components/Button.jsx';
@@ -67,27 +68,15 @@ export default function PublicProfilePage() {
 
   const isOwnProfile = currentUser && String(currentUser.id) === String(profileUser.id);
 
-  // Compute initials for avatar
-  const initials = profileUser.fullName
-    ? profileUser.fullName
-        .split(' ')
-        .map((part) => part[0])
-        .slice(0, 2)
-        .join('')
-        .toUpperCase()
-    : 'SB';
-
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Profile Header Card */}
-      <Card className="sm:p-8">
+      <Card as="header" className="profile-cover">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-            <div aria-hidden="true" className="flex size-12 shrink-0 sm:size-20 items-center justify-center rounded-2xl bg-indigo-600 text-2xl font-bold text-white shadow-sm">
-              {initials}
-            </div>
+            <Avatar name={profileUser.fullName} />
             <div>
-              <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-900" data-testid="profile-name">
+              <h1 tabIndex={-1} className="page-heading" data-testid="profile-name">
                 {profileUser.fullName}
               </h1>
               {profileUser.college && (
@@ -123,9 +112,9 @@ export default function PublicProfilePage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {/* Main Content (Left 2 cols) */}
-        <div className="md:col-span-2 space-y-8">
+        <div className="md:col-span-2 space-y-5">
           {/* About / Bio */}
           <Card>
             <CardHeader>

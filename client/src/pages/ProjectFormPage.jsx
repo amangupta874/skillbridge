@@ -10,7 +10,6 @@ import ErrorBanner from '../components/ErrorBanner.jsx';
 import Input from '../components/Input.jsx';
 import Select from '../components/Select.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import Textarea from '../components/Textarea.jsx';
 import { fieldErrorsFromApiError } from '../api/client.js';
@@ -18,6 +17,7 @@ import { projectFormDefaults, projectFormSchema } from '../schemas/project.schem
 import { formatLabel } from '../utils/labels.js';
 import PageState from '../components/PageState.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const projectLevels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 const projectFields = ['title', 'description', 'categoryId', 'difficulty', 'maxTeamSize', 'hoursPerWeek', 'deadline', 'githubUrl', 'demoUrl', 'skills'];
@@ -136,10 +136,11 @@ export default function ProjectFormPage({ edit = false }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <header>
-        <Link to={edit ? `/projects/${id}` : '/projects'} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>{edit ? 'Back to project' : 'Back to projects'}</Link>
-        <PageHeader className="mt-3" title={edit ? 'Edit project' : 'Create a project'} description={edit ? 'Update the project details and skills you need.' : 'Describe what you want to build and the skills you need.'} />
-      </header>
+      <PageHeader
+        title={edit ? 'Edit project' : 'Create a project'}
+        icon={edit ? 'edit' : 'folder'}
+        back={<Link to={edit ? `/projects/${id}` : '/projects'} className="text-link"><span aria-hidden="true">←</span> {edit ? 'Back to project' : 'Back to projects'}</Link>}
+      />
       {lookupsQuery.error && <ErrorBanner error={lookupsQuery.error} onRetry={() => lookupsQuery.refetch()} />}
       {lookupsQuery.isLoading && <p role="status" className="text-sm text-slate-700">Loading categories…</p>}
       {lookupsQuery.isSuccess && !categories.length && <p className="text-sm text-slate-700">No project categories are available.</p>}
@@ -147,7 +148,7 @@ export default function ProjectFormPage({ edit = false }) {
         setSaveError(null);
         saveProject.mutate({ body: toProjectBody(values, saveProject.variables.body.status, edit) });
       })} />}
-      <form className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7" onSubmit={handleSubmit(submitForm)} noValidate>
+      <form className="surface space-y-5 sm:p-7" onSubmit={handleSubmit(submitForm)} noValidate>
         <Input name="title" label="Project title" required maxLength={100} hint="5 to 100 characters." error={errors.title?.message} {...register('title')} />
         <Textarea name="description" label="Description" required rows={6} maxLength={2000} hint="20 to 2000 characters." error={errors.description?.message} {...register('description')} />
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

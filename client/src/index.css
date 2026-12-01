@@ -1,108 +1,81 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './styles/workspace.css';
+@import './styles/surfaces.css';
+@import './styles/dashboard.css';
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./assets/fonts/dm-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./assets/fonts/space-grotesk.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 @theme {
-  --color-paper: #fdf8f5;
-  --color-paper-muted: #f7f3ef;
-  --color-paper-soft: #f2ede9;
-  --color-paper-strong: #e6e2de;
-  --color-ink: #1c1b19;
-  --color-ink-muted: #5f5e59;
-  --color-ink-soft: #3e4947;
-  --color-line: #e2dfd9;
-  --color-teal: #005c55;
-  --color-teal-hover: #0b5f58;
-  --color-teal-strong: #00504a;
-  --color-teal-soft: #0f766e;
-  --color-teal-pale: #9cf2e8;
-  --color-success: #166534;
-  --color-success-bg: #dcfce7;
-  --color-warning: #92400e;
-  --color-warning-bg: #fef3c7;
-  --color-danger: #991b1b;
-  --color-danger-bg: #fee2e2;
-  --color-info: #1e40af;
-  --color-info-bg: #dbeafe;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: Newsreader, Georgia, "Times New Roman", serif;
-  --radius-card: 0.5rem;
-  --radius-control: 0.375rem;
-
-  /* Keep existing page classes while moving them onto the shared palette. */
-  --color-indigo-50: #e8f5f3;
-  --color-indigo-100: #d3ece8;
-  --color-indigo-200: #a3d6cf;
-  --color-indigo-300: #80d5cb;
-  --color-indigo-500: #0f766e;
-  --color-indigo-600: #0f766e;
-  --color-indigo-700: #005c55;
-  --color-indigo-800: #00504a;
-  --color-indigo-900: #00201d;
-  --color-slate-50: #fdf8f5;
-  --color-slate-100: #f2ede9;
-  --color-slate-200: #e2dfd9;
-  --color-slate-300: #bdc9c6;
-  --color-slate-400: #8c8a82;
-  --color-slate-500: #6e7977;
-  --color-slate-600: #5f5e59;
-  --color-slate-700: #5f5e59;
-  --color-slate-800: #3e4947;
-  --color-slate-900: #1c1b19;
-  --color-slate-950: #1c1b19;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
+  --color-canvas: #f6f6ef;
+  --color-paper: #fefef9;
+  --color-ink: #1b2f28;
+  --color-muted: #52635a;
+  --color-line: #dce3d8;
+  --color-control-line: #819083;
+  --color-forest: #163c32;
+  --color-lime: #e5fa9b;
+  --color-lime-bright: #f2ffbf;
+  --color-on-forest: #244b3e;
+  --color-on-forest-hover: #315a4b;
+  --color-on-forest-line: #8eab98;
+  --color-slate-50: #f5f7f2;
+  --color-slate-100: #edf1e9;
+  --color-slate-200: #dce3d8;
+  --color-slate-300: #c3cdc1;
+  --color-slate-400: #a3b1a4;
+  --color-slate-500: #617367;
+  --color-slate-600: #52635a;
+  --color-slate-700: #42564b;
+  --color-slate-800: #263d32;
+  --color-slate-900: #1b2f28;
+  --color-indigo-50: #edf6e8;
+  --color-indigo-100: #e2efdb;
+  --color-indigo-200: #cbdcc4;
+  --color-indigo-300: #a5c4a8;
+  --color-indigo-400: #74a085;
+  --color-indigo-500: #427b61;
+  --color-indigo-600: #23604b;
+  --color-indigo-700: #1c543f;
+  --color-indigo-800: #174332;
+  --color-indigo-900: #16382d;
 }
 
 @layer base {
-  :root {
-    color-scheme: light;
-    background: var(--color-paper);
-  }
-
   body {
-    min-width: 320px;
-    background: var(--color-paper);
+    background: var(--color-canvas);
     color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3 {
-    color: var(--color-ink);
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.22;
+    overflow-wrap: anywhere;
   }
 
-  h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
-  h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
-  h3 { font-size: 1.125rem; }
-
-  a { color: var(--color-teal); }
-
-  :is(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--color-teal-soft);
-    outline-offset: 2px;
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-indigo-600);
+    outline-offset: 3px;
   }
 
-  :is(input, select, textarea) {
-    background-color: #fff;
-    border-color: var(--color-line);
+  ::selection {
     color: var(--color-ink);
+    background: var(--color-lime);
   }
-
-  ::selection { background: var(--color-teal-pale); color: var(--color-ink); }
-}
-
-@layer components {
-  .page-title {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.22;
-  }
-
-  .page-description { color: var(--color-ink-muted); }
 }

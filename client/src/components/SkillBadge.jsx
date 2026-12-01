@@ -1,3 +1,4 @@
+import Badge from './Badge.jsx';
 import { formatLabel } from '../utils/labels.js';
 
 export default function SkillBadge({
@@ -6,18 +7,16 @@ export default function SkillBadge({
   className = '',
 }) {
   const skillName = typeof skill === 'string' ? skill : skill?.name || 'Skill';
-  const levelDots = { BEGINNER: 1, INTERMEDIATE: 2, ADVANCED: 3, EXPERT: 4 }[level?.toUpperCase()] ?? 0;
 
   return (
     <div
-      className={`inline-flex items-center gap-1 rounded border border-line bg-paper-muted px-2 py-1 text-xs text-ink-muted ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-800 shadow-2xs ${className}`}
     >
-      <span className="font-medium text-ink">{skillName}</span>
+      <span className="font-medium text-slate-900">{skillName}</span>
       {level && (
-        <span className="inline-flex items-center gap-1 text-ink-muted">
+        <Badge variant={level} size="sm">
           {formatLabel(level)}
-          <span aria-hidden="true" className="tracking-widest text-teal-strong">{'●'.repeat(levelDots)}<span className="text-line">{'●'.repeat(4 - levelDots)}</span></span>
-        </span>
+        </Badge>
       )}
     </div>
   );

@@ -2,9 +2,13 @@ import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getLookups } from '../api/lookups.js';
 import { getSkills } from '../api/skills.js';
+import Button from './Button.jsx';
+import Card from './Card.jsx';
 import ErrorBanner from './ErrorBanner.jsx';
-
-const selectClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-600';
+import Icon from './Icon.jsx';
+import Input from './Input.jsx';
+import Select from './Select.jsx';
+import { formatLabel } from '../utils/labels.js';
 
 export default function ProjectFilters({ filters, onChange, onClear }) {
   const id = useId();
@@ -17,86 +21,81 @@ export default function ProjectFilters({ filters, onChange, onClear }) {
     queryFn: () => getSkills({ limit: 100 }),
   });
   const selectedSkillIds = (filters.skillIds || '').split(',').filter(Boolean);
+  const categories = lookups?.projectCategories ?? [];
+  const advancedCount = [filters.categoryId, filters.difficulty, filters.hasOpenSeats, filters.sort === 'oldest' || filters.sort === 'seats'].filter(Boolean).length + selectedSkillIds.length;
+  const hasFilters = Boolean(advancedCount || filters.query || (filters.status && filters.status !== 'OPEN'));
 
   function setFilter(name, value) {
     onChange({ ...filters, [name]: value, page: 1 });
   }
 
-  function handleSkillsChange(event) {
-    const skillIds = Array.from(event.target.selectedOptions, (option) => option.value);
-    onChange({ ...filters, skillIds: skillIds.join(','), page: 1 });
+  function toggleSkill(skillId, checked) {
+    const next = checked ? [...selectedSkillIds, skillId] : selectedSkillIds.filter((id) => id !== skillId);
+    setFilter('skillIds', next.join(','));
   }
 
   return (
-    <section aria-label="Project filters" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      {lookupsError && <ErrorBanner error={lookupsError} onRetry={() => retryLookups()} />}
-      {skillsError && <ErrorBanner error={skillsError} onRetry={() => retrySkills()} />}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label htmlFor={`${id}-search`} className="text-sm font-medium text-slate-700">
-          Search projects
-          <input
-            id={`${id}-search`}
-            type="search"
-            maxLength={100}
-            value={filters.query || ''}
-            onChange={(event) => setFilter('query', event.target.value)}
-            placeholder="Title or description"
-            className={`${selectClass} mt-1`}
-          />
-        </label>
-        <label htmlFor={`${id}-skills`} className="text-sm font-medium text-slate-700">
-          Required skills
-          <select id={`${id}-skills`} aria-describedby={`${id}-skills-hint`} multiple disabled={!skills?.length} value={selectedSkillIds} onChange={handleSkillsChange} className={`${selectClass} mt-1 min-h-20`}>
-            {(skills || []).map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
-          </select>
-          <span id={`${id}-skills-hint`} className="mt-1 block text-xs font-normal text-slate-700">{skillsLoading ? 'Loading skills…' : skills?.length ? 'Choose one or more skills.' : 'No skills available.'}</span>
-        </label>
-        <label htmlFor={`${id}-category`} className="text-sm font-medium text-slate-700">
-          Category
-          <select id={`${id}-category`} disabled={!lookups?.projectCategories?.length} value={filters.categoryId || ''} onChange={(event) => setFilter('categoryId', event.target.value)} className={`${selectClass} mt-1`}>
-            <option value="">{lookupsLoading ? 'Loading categories…' : lookups?.projectCategories?.length ? 'All categories' : 'No categories available'}</option>
-            {(lookups?.projectCategories || []).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-          </select>
-        </label>
-        <label htmlFor={`${id}-difficulty`} className="text-sm font-medium text-slate-700">
-          Difficulty
-          <select id={`${id}-difficulty`} value={filters.difficulty || ''} onChange={(event) => setFilter('difficulty', event.target.value)} className={`${selectClass} mt-1`}>
-            <option value="">Any difficulty</option>
-            {['BEGINNER', 'INTERMEDIATE', 'ADVANCED'].map((level) => <option key={level} value={level}>{level}</option>)}
-          </select>
-        </label>
-        <label htmlFor={`${id}-status`} className="text-sm font-medium text-slate-700">
-          Status
-          <select id={`${id}-status`} value={filters.status || 'OPEN'} onChange={(event) => setFilter('status', event.target.value)} className={`${selectClass} mt-1`}>
-            <option value="OPEN">Open</option>
-            <option value="IN_PROGRESS">In progress</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
-        </label>
-        <label htmlFor={`${id}-sort`} className="text-sm font-medium text-slate-700">
-          Sort by
-          <select id={`${id}-sort`} value={filters.sort || 'newest'} onChange={(event) => setFilter('sort', event.target.value)} className={`${selectClass} mt-1`}>
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-            <option value="seats">Fewest seats left</option>
-          </select>
-        </label>
-        <label htmlFor={`${id}-open`} className="flex items-center gap-2 self-end pb-2 text-sm font-medium text-slate-700">
-          <input
-            id={`${id}-open`}
-            type="checkbox"
-            checked={filters.hasOpenSeats === 'true'}
-            onChange={(event) => setFilter('hasOpenSeats', event.target.checked ? 'true' : '')}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
-          />
-          Only projects with open seats
-        </label>
+    <Card as="section" aria-label="Project filters" className="project-filters">
+      <div className="project-filter-search">
+        <div className="search-control">
+          <Input label="Search projects" type="search" className="pl-9" maxLength={100} value={filters.query || ''} onChange={(event) => setFilter('query', event.target.value)} placeholder="Search by title or description" />
+          <Icon name="search" className="size-4" />
+        </div>
+        <Select label="Status" value={filters.status || 'OPEN'} onChange={(event) => setFilter('status', event.target.value)}>
+          <option value="OPEN">Open</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="COMPLETED">Completed</option>
+        </Select>
       </div>
-      <div className="flex justify-end">
-        <button type="button" onClick={onClear} className="rounded-sm text-sm font-medium text-indigo-700 underline hover:text-indigo-900 focus-visible:outline-2 focus-visible:outline-indigo-600">
-          Clear filters
-        </button>
-      </div>
-    </section>
+      <details className="project-filter-details">
+        <summary>
+          <Icon name="filter" className="size-4" />
+          More filters {advancedCount > 0 && <span className="filter-count">{advancedCount}<span className="sr-only"> active</span></span>}
+          <Icon name="chevron" className="filter-chevron size-4" />
+        </summary>
+        <div className="project-filter-options">
+          <div className="project-filter-fields">
+            <Select label="Category" disabled={!categories.length} value={filters.categoryId || ''} onChange={(event) => setFilter('categoryId', event.target.value)}>
+              <option value="">{lookupsLoading ? 'Loading categories…' : categories.length ? 'All categories' : 'No categories available'}</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </Select>
+            <Select label="Difficulty" value={filters.difficulty || ''} onChange={(event) => setFilter('difficulty', event.target.value)}>
+              <option value="">Any difficulty</option>
+              {['BEGINNER', 'INTERMEDIATE', 'ADVANCED'].map((level) => <option key={level} value={level}>{formatLabel(level)}</option>)}
+            </Select>
+            <Select label="Sort by" value={filters.sort || 'newest'} onChange={(event) => setFilter('sort', event.target.value)}>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="seats">Fewest seats left</option>
+            </Select>
+          </div>
+          {lookupsError && <ErrorBanner error={lookupsError} onRetry={() => retryLookups()} />}
+          <fieldset className="min-w-0">
+            <legend className="text-sm font-semibold text-slate-800">Required skills</legend>
+            {skillsError && <ErrorBanner error={skillsError} onRetry={() => retrySkills()} />}
+            {skillsLoading && <p role="status" className="text-sm text-slate-700">Loading skills…</p>}
+            {skills?.length === 0 && <p className="text-sm text-slate-700">No skills available.</p>}
+            {skills?.length > 0 && (
+              <div className="project-filter-skills">
+                {skills.map((skill) => {
+                  const skillId = String(skill.id);
+                  return (
+                    <label key={skillId} className="filter-skill">
+                      <input type="checkbox" checked={selectedSkillIds.includes(skillId)} onChange={(event) => toggleSkill(skillId, event.target.checked)} />
+                      {skill.name}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </fieldset>
+          <label htmlFor={id} className="filter-skill w-fit">
+            <input id={id} type="checkbox" checked={filters.hasOpenSeats === 'true'} onChange={(event) => setFilter('hasOpenSeats', event.target.checked ? 'true' : '')} />
+            Only projects with open seats
+          </label>
+        </div>
+      </details>
+      {hasFilters && <Button size="sm" variant="secondary" onClick={onClear} className="w-fit">Clear filters</Button>}
+    </Card>
   );
 }

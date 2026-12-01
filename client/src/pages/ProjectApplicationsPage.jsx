@@ -10,12 +10,12 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Pagination from '../components/Pagination.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import SkillBadge from '../components/SkillBadge.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { formatLabel } from '../utils/labels.js';
 import PageState from '../components/PageState.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 const statusOptions = [
@@ -71,16 +71,13 @@ export default function ProjectApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <Link to={`/projects/${id}`} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>Back to project</Link>
-        <PageHeader
-          className="mt-3"
-          title={`Applications for ${project.title}`}
-          description={`${project.seatsLeft} ${project.seatsLeft === 1 ? 'seat' : 'seats'} left · ${project.seatsTaken} of ${project.maxTeamSize} filled`}
-          action={<Button to={`/projects/${id}/matches`} variant="secondary">Find teammates</Button>}
-          tabIndex={-1}
-        />
-      </header>
+      <PageHeader
+        title={`Applications for ${project.title}`}
+        description={`${project.seatsLeft} ${project.seatsLeft === 1 ? 'seat' : 'seats'} left · ${project.seatsTaken} of ${project.maxTeamSize} filled`}
+        icon="file"
+        back={<Link to={`/projects/${id}`} className="text-link"><span aria-hidden="true">←</span> Back to project</Link>}
+        action={<Button to={`/projects/${id}/matches`} variant="secondary">Find teammates</Button>}
+      />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications by status">
         {statusOptions.map(([value, label]) => (
           <Button key={value} size="sm" variant={status === value ? 'primary' : 'secondary'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{label}</Button>
