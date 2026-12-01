@@ -95,6 +95,18 @@ describe('project discovery', () => {
     await waitFor(() => expect(screen.getByTestId('current-url')).toHaveTextContent('?query=react'));
   });
 
+  it('keeps multiple selected skills in the URL and resets pagination', async () => {
+    getSkills.mockResolvedValue([{ id: 7, name: 'React' }, { id: 8, name: 'Python' }]);
+    renderProjects('/projects?skillIds=7&page=2');
+
+    fireEvent.click(screen.getByText('More filters', { exact: false }));
+    expect(await screen.findByRole('checkbox', { name: 'React' })).toBeChecked();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Python' }));
+
+    expect(screen.getByTestId('current-url')).toHaveTextContent('?skillIds=7%2C8');
+    expect(getProjects).toHaveBeenLastCalledWith({ skillIds: '7,8', page: 1, limit: '12' });
+  });
+
   it('loads the selected project status and resets pagination when it changes', async () => {
     renderProjects('/projects?status=IN_PROGRESS&page=2');
     const status = screen.getByRole('combobox', { name: 'Status' });

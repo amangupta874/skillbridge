@@ -6,6 +6,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Spinner from '../components/Spinner.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const metrics = [
   { key: 'openProjectsNeedingIt', label: 'Open projects needing it' },
@@ -74,12 +75,7 @@ export default function TrendsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Skill trends</h1>
-        <p className="mt-1 text-sm text-slate-700">
-          Up to 20 skills, ranked by how many open projects need them. Student counts come from profiles.
-        </p>
-      </header>
+      <PageHeader title="Skill trends" description="Up to 20 skills, ranked by how many open projects need them. Student counts come from profiles." icon="trend" />
       {skillDemandQuery.isPending && <Spinner />}
       {skillDemandQuery.isError && (
         <ErrorBanner error={skillDemandQuery.error} onRetry={() => skillDemandQuery.refetch()} />

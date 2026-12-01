@@ -15,6 +15,7 @@ import ErrorBanner from '../components/ErrorBanner.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
 import PageState from '../components/PageState.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const LINK_TYPES = [
   { value: 'GITHUB', label: 'GitHub' },
@@ -278,21 +279,25 @@ export default function EditProfilePage() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Header with back to profile link */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Edit Profile</h1>
-          <p className="text-sm text-slate-700 mt-1">
-            Manage your personal bio, availability, links, skills, and goals. Each section saves independently.
-          </p>
-        </div>
-        <Button to={`/users/${userId}`} variant="secondary" size="md">View Public Profile <span aria-hidden="true">&nbsp;&rarr;</span></Button>
-      </div>
+      <PageHeader
+        title="Edit Profile"
+        description="Update your profile one section at a time. Save each section when you’re ready."
+        icon="profile"
+        action={<Button to={`/users/${userId}`} variant="secondary">View Public Profile <span aria-hidden="true">&nbsp;&rarr;</span></Button>}
+      />
+
+      <nav aria-label="Profile sections" className="profile-section-links">
+        <a href="#profile-basics">Basic information</a>
+        <a href="#profile-links">Links</a>
+        <a href="#profile-interests">Interests</a>
+        <a href="#profile-skills">Known skills</a>
+        <a href="#profile-goals">Learning goals</a>
+      </nav>
 
       {/* SECTION 1: Basic Information */}
-      <Card>
+      <Card id="profile-basics" className="profile-section">
         <CardHeader>
-          <CardTitle>1. Basic Information</CardTitle>
+          <CardTitle>Basic Information</CardTitle>
           <CardDescription>Update your public display name, college, and availability.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSaveBasic}>
@@ -325,7 +330,7 @@ export default function EditProfilePage() {
                     disabled={lookupsLoading || Boolean(lookupsError)}
                     value={collegeId}
                     onChange={(e) => setCollegeId(e.target.value)}
-                    className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
+                    className="block w-full rounded-lg border border-control-line bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">{lookupsLoading ? 'Loading colleges…' : lookups?.colleges?.length ? 'Select your college…' : 'No colleges available'}</option>
                     {lookups?.colleges?.map((c) => (
@@ -370,7 +375,7 @@ export default function EditProfilePage() {
                   aria-invalid={Boolean(basicFieldErrors.bio)}
                   aria-describedby={basicFieldErrors.bio ? 'bio-error' : undefined}
                   placeholder="Tell peers about your background, interests, and what you love building..."
-                  className="block w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
+                  className="block w-full rounded-lg border border-control-line p-3 text-sm text-slate-900 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
                 />
                 {basicFieldErrors.bio && <p id="bio-error" role="alert" className="text-xs font-medium text-red-700">{basicFieldErrors.bio}</p>}
               </div>
@@ -387,9 +392,9 @@ export default function EditProfilePage() {
       </Card>
 
       {/* SECTION 2: Social & Portfolio Links */}
-      <Card>
+      <Card id="profile-links" className="profile-section">
         <CardHeader>
-          <CardTitle>2. Links</CardTitle>
+          <CardTitle>Links</CardTitle>
           <CardDescription>Add links to your GitHub profile, LinkedIn, personal website, or portfolio (up to 4).</CardDescription>
         </CardHeader>
         <form onSubmit={handleSaveLinks} noValidate>
@@ -435,10 +440,10 @@ export default function EditProfilePage() {
       </Card>
 
       {/* SECTION 3: Interests */}
-      <Card>
+      <Card id="profile-interests" className="profile-section">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>3. Interests</CardTitle>
+            <CardTitle>Interests</CardTitle>
             <span className="text-xs text-slate-700">{selectedInterestIds.length} / 10 selected</span>
           </div>
           <CardDescription>Select topic areas and technologies you are excited about.</CardDescription>
@@ -483,9 +488,9 @@ export default function EditProfilePage() {
       </Card>
 
       {/* SECTION 4: Known Skills */}
-      <Card>
+      <Card id="profile-skills" className="profile-section">
         <CardHeader>
-          <CardTitle>4. Known Skills & Proficiency</CardTitle>
+          <CardTitle>Known Skills & Proficiency</CardTitle>
           <CardDescription>
             Add skills you are proficient in and can teach or contribute to projects (up to 30).
           </CardDescription>
@@ -516,9 +521,9 @@ export default function EditProfilePage() {
       </Card>
 
       {/* SECTION 5: Learning Goals */}
-      <Card>
+      <Card id="profile-goals" className="profile-section">
         <CardHeader>
-          <CardTitle>5. Learning Goals</CardTitle>
+          <CardTitle>Learning Goals</CardTitle>
           <CardDescription>
             Skills you want to learn through peer exchanges or upcoming collaborations (up to 15).
           </CardDescription>

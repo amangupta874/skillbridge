@@ -44,10 +44,10 @@ const Input = forwardRef(function Input(
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
         required={required}
-        className={`block w-full min-w-0 rounded-lg border px-3 py-2 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-700 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 disabled:bg-slate-50 disabled:text-slate-700 ${
+        className={`block w-full min-w-0 rounded-[.625rem] border min-h-11 bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-500 focus:outline-2 focus:outline-offset-1 focus:outline-indigo-600 disabled:bg-slate-50 disabled:text-slate-700 ${
           error
             ? 'border-red-500 focus:outline-red-600'
-            : 'border-slate-300 hover:border-slate-400'
+            : 'border-control-line hover:border-indigo-500'
         } ${className}`}
         {...props}
       />

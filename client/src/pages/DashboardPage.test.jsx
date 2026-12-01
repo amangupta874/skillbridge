@@ -51,6 +51,15 @@ describe('Dashboard', () => {
     expect(await section('Recent notifications').findByText('You have no notifications yet')).toBeInTheDocument();
   });
 
+  it('uses the total count for activity even when the preview is paginated', async () => {
+    getMyApplications.mockResolvedValue({ items: [], meta: { total: 7 } });
+    renderDashboard();
+
+    const totals = screen.getByRole('list', { name: 'Workspace activity totals' });
+    const pending = await within(totals).findByRole('link', { name: 'Pending applications, 7' });
+    expect(pending).toHaveAttribute('href', '/applications');
+  });
+
   it.each([
     ['Recommended projects', 'No open projects match your skills yet', '/projects', 'Browse projects'],
     ['My applications', 'You have no pending applications', '/applications', 'View all'],

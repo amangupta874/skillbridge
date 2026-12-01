@@ -107,16 +107,18 @@ describe('App Root and Navigation', () => {
 
     const menu = await screen.findByRole('button', { name: 'Toggle navigation menu' });
     expect(menu).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument();
+    const sidebar = document.getElementById(menu.getAttribute('aria-controls'));
+    expect(sidebar).toHaveAttribute('data-open', 'false');
 
     fireEvent.click(menu);
     expect(menu).toHaveAttribute('aria-expanded', 'true');
-    const navigation = screen.getByRole('navigation', { name: 'Mobile navigation' });
-    expect(navigation).toHaveAttribute('id', menu.getAttribute('aria-controls'));
+    expect(sidebar).toHaveAttribute('data-open', 'true');
+    const navigation = within(sidebar).getByRole('navigation', { name: 'Main navigation' });
     expect(within(navigation).getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
 
-    fireEvent.click(menu);
+    fireEvent.keyDown(navigation, { key: 'Escape' });
     expect(menu).toHaveAttribute('aria-expanded', 'false');
+    expect(menu).toHaveFocus();
   });
 
   it.each([

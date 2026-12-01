@@ -13,6 +13,7 @@ import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { formatLabel } from '../utils/labels.js';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const statusOptions = [
   ['all', 'All'],
@@ -53,10 +54,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-900">My applications</h1>
-        <p className="mt-1 text-sm text-slate-700">Track the projects you have applied to.</p>
-      </header>
+      <PageHeader title="My applications" description="Track the projects you have applied to." icon="file" />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications by status">
         {statusOptions.map(([value, label]) => (
           <Button key={value} size="sm" variant={status === value ? 'primary' : 'secondary'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{label}</Button>

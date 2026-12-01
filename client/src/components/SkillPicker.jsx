@@ -166,7 +166,7 @@ export default function SkillPicker({
                 if (query.trim().length > 0) setIsOpen(true);
               }}
               placeholder="Type to search skills (e.g., React, Python, Docker)..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-700 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-control-line px-3 py-2 text-sm text-slate-900 placeholder:text-slate-700 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
               autoComplete="off"
             />
 
@@ -228,7 +228,7 @@ export default function SkillPicker({
                 id={`${pickerId}-level`}
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
+                className="rounded-lg border border-control-line bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-1 focus:ring-indigo-500"
               >
                 {levels.map((level) => (
                   <option key={level} value={level}>

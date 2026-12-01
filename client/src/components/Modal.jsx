@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useId, useRef } from 'react';
 
 const focusableSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]';
@@ -64,11 +65,11 @@ export default function Modal({ open, title, onClose, children, description, rol
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" onMouseDown={(event) => event.target === event.currentTarget && closeRef.current?.()}>
-      <div ref={dialogRef} tabIndex={-1} role={role} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined} className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl [overflow-wrap:anywhere]">
+      <div ref={dialogRef} tabIndex={-1} role={role} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined} className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-paper p-5 shadow-xl sm:p-6 [overflow-wrap:anywhere]">
         <div className="flex items-start justify-between gap-4">
           <h2 id={`${id}-title`} className="text-lg font-semibold text-slate-900">{title}</h2>
           {role === 'dialog' && (
-            <button type="button" aria-label="Close dialog" onClick={onClose} disabled={closeDisabled} className="rounded-sm text-slate-700 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"><span aria-hidden="true">×</span></button>
+            <button type="button" aria-label="Close dialog" onClick={onClose} disabled={closeDisabled} className="icon-button -mr-2 -mt-2"><Icon name="close" /></button>
           )}
         </div>
         {description && <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-slate-700">{description}</p>}

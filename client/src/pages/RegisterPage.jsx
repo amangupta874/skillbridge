@@ -58,12 +58,12 @@ export default function RegisterPage() {
 
   return (
     <div className="space-y-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create an account</h1>
-        <p className="mt-2 text-sm text-slate-700">Find student projects and teammates, or trade skills with another student.</p>
-        <p className="mt-1 text-sm text-slate-700">
+      <div className="auth-intro">
+        <h1 className="auth-heading">Create an account</h1>
+        <p className="mt-2 text-sm text-slate-700">Join student projects, find teammates, and share what you know.</p>
+        <p className="mt-3 text-sm text-slate-700">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-indigo-700 underline hover:text-indigo-900">
+          <Link to="/login" state={location.state} className="font-medium text-indigo-700 underline hover:text-indigo-900">
             Sign in
           </Link>
         </p>
@@ -110,7 +110,7 @@ export default function RegisterPage() {
           type="submit"
           variant="primary"
           loading={isSubmitting}
-          className="w-full mt-2"
+          className="w-full mt-2" size="lg"
         >
           Create account
         </Button>

@@ -1,7 +1,7 @@
 export default function Card({ children, className = '', as: Element = 'div', ...props }) {
   return (
     <Element
-      className={`rounded-xl border border-slate-200 bg-white p-6 shadow-xs ${className}`}
+      className={`surface ${className}`}
       {...props}
     >
       {children}

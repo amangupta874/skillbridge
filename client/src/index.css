@@ -1,8 +1,81 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './styles/workspace.css';
+@import './styles/surfaces.css';
+@import './styles/dashboard.css';
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./assets/fonts/dm-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./assets/fonts/space-grotesk.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
+  --color-canvas: #f6f6ef;
+  --color-paper: #fefef9;
+  --color-ink: #1b2f28;
+  --color-muted: #52635a;
+  --color-line: #dce3d8;
+  --color-control-line: #819083;
+  --color-forest: #163c32;
+  --color-lime: #e5fa9b;
+  --color-lime-bright: #f2ffbf;
+  --color-on-forest: #244b3e;
+  --color-on-forest-hover: #315a4b;
+  --color-on-forest-line: #8eab98;
+  --color-slate-50: #f5f7f2;
+  --color-slate-100: #edf1e9;
+  --color-slate-200: #dce3d8;
+  --color-slate-300: #c3cdc1;
+  --color-slate-400: #a3b1a4;
+  --color-slate-500: #617367;
+  --color-slate-600: #52635a;
+  --color-slate-700: #42564b;
+  --color-slate-800: #263d32;
+  --color-slate-900: #1b2f28;
+  --color-indigo-50: #edf6e8;
+  --color-indigo-100: #e2efdb;
+  --color-indigo-200: #cbdcc4;
+  --color-indigo-300: #a5c4a8;
+  --color-indigo-400: #74a085;
+  --color-indigo-500: #427b61;
+  --color-indigo-600: #23604b;
+  --color-indigo-700: #1c543f;
+  --color-indigo-800: #174332;
+  --color-indigo-900: #16382d;
+}
 
 @layer base {
-  :is(a, button, input, select, textarea):focus-visible {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    overflow-wrap: anywhere;
+  }
+
+  :is(a, button, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--color-indigo-600);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: var(--color-ink);
+    background: var(--color-lime);
   }
 }

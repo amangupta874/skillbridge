@@ -17,6 +17,7 @@ import { projectFormDefaults, projectFormSchema } from '../schemas/project.schem
 import { formatLabel } from '../utils/labels.js';
 import PageState from '../components/PageState.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 const projectLevels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 const projectFields = ['title', 'description', 'categoryId', 'difficulty', 'maxTeamSize', 'hoursPerWeek', 'deadline', 'githubUrl', 'demoUrl', 'skills'];
@@ -135,10 +136,11 @@ export default function ProjectFormPage({ edit = false }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <header>
-        <Link to={edit ? `/projects/${id}` : '/projects'} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>{edit ? 'Back to project' : 'Back to projects'}</Link>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">{edit ? 'Edit project' : 'Create a project'}</h1>
-      </header>
+      <PageHeader
+        title={edit ? 'Edit project' : 'Create a project'}
+        icon={edit ? 'edit' : 'folder'}
+        back={<Link to={edit ? `/projects/${id}` : '/projects'} className="text-link"><span aria-hidden="true">←</span> {edit ? 'Back to project' : 'Back to projects'}</Link>}
+      />
       {lookupsQuery.error && <ErrorBanner error={lookupsQuery.error} onRetry={() => lookupsQuery.refetch()} />}
       {lookupsQuery.isLoading && <p role="status" className="text-sm text-slate-700">Loading categories…</p>}
       {lookupsQuery.isSuccess && !categories.length && <p className="text-sm text-slate-700">No project categories are available.</p>}
@@ -146,7 +148,7 @@ export default function ProjectFormPage({ edit = false }) {
         setSaveError(null);
         saveProject.mutate({ body: toProjectBody(values, saveProject.variables.body.status, edit) });
       })} />}
-      <form className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7" onSubmit={handleSubmit(submitForm)} noValidate>
+      <form className="surface space-y-5 sm:p-7" onSubmit={handleSubmit(submitForm)} noValidate>
         <Input name="title" label="Project title" required maxLength={100} hint="5 to 100 characters." error={errors.title?.message} {...register('title')} />
         <Textarea name="description" label="Description" required rows={6} maxLength={2000} hint="20 to 2000 characters." error={errors.description?.message} {...register('description')} />
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

@@ -15,6 +15,7 @@ import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { formatLabel } from '../utils/labels.js';
 import PageState from '../components/PageState.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 const statusOptions = [
@@ -70,12 +71,13 @@ export default function ProjectApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <Link to={`/projects/${id}`} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>Back to project</Link>
-        <h1 tabIndex={-1} className="mt-3 text-2xl font-bold tracking-tight text-slate-900">Applications for {project.title}</h1>
-        <Link to={`/projects/${id}/matches`} className="mt-2 inline-block text-sm font-medium text-indigo-700 hover:underline">Find teammates</Link>
-        <p className="mt-2 text-sm text-slate-700">{project.seatsLeft} {project.seatsLeft === 1 ? 'seat' : 'seats'} left · {project.seatsTaken} of {project.maxTeamSize} filled</p>
-      </header>
+      <PageHeader
+        title={`Applications for ${project.title}`}
+        description={`${project.seatsLeft} ${project.seatsLeft === 1 ? 'seat' : 'seats'} left · ${project.seatsTaken} of ${project.maxTeamSize} filled`}
+        icon="file"
+        back={<Link to={`/projects/${id}`} className="text-link"><span aria-hidden="true">←</span> Back to project</Link>}
+        action={<Button to={`/projects/${id}/matches`} variant="secondary">Find teammates</Button>}
+      />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications by status">
         {statusOptions.map(([value, label]) => (
           <Button key={value} size="sm" variant={status === value ? 'primary' : 'secondary'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{label}</Button>
