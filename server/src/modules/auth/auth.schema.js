@@ -4,9 +4,10 @@ export const registerSchema = z.object({
   body: z.object({
     fullName: z.string().trim().min(2).max(80),
     email: z.email(),
-    password: z.string().min(8).max(72)
+    password: z.string().min(8)
       .regex(/[A-Za-z]/, 'Must contain a letter')
-      .regex(/[0-9]/, 'Must contain a digit'),
+      .regex(/[0-9]/, 'Must contain a digit')
+      .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, 'Password cannot exceed 72 bytes'),
   }),
   query: z.object({}).passthrough(),
   params: z.object({}).passthrough(),

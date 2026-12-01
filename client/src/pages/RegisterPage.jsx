@@ -100,7 +100,7 @@ export default function RegisterPage() {
           type="password"
           autoComplete="new-password"
           required
-          hint="8–72 characters, must include at least one letter and one number"
+          hint="At least 8 characters, with a letter and a number. Maximum 72 bytes in UTF-8."
           placeholder="••••••••"
           error={errors.password?.message}
           {...register('password')}

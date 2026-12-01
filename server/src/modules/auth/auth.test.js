@@ -1,5 +1,6 @@
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
+import bcrypt from 'bcryptjs';
 import { app } from '../../app.js';
 import { prisma } from '../../config/prisma.js';
 import { hashToken } from '../../utils/token.js';
@@ -12,7 +13,7 @@ const TEST_USER = {
 
 // clean up auth-related rows before and after the whole suite
 async function cleanup() {
-  const emails = ['alice-auth@test.com', 'bob-auth@test.com', 'ALICE-AUTH@TEST.COM'];
+  const emails = ['alice-auth@test.com', 'bob-auth@test.com', 'ALICE-AUTH@TEST.COM', 'password-boundary@test.com', 'password-too-long@test.com', 'legacy-password@test.com'];
   for (const email of emails) {
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (user) {
@@ -85,6 +86,27 @@ describe('POST /api/auth/register', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
+  test('accepts a password with exactly 72 UTF-8 bytes', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      ...TEST_USER,
+      email: 'password-boundary@test.com',
+      password: 'Ab1x' + 'é'.repeat(34),
+    });
+    expect(response.status).toBe(201);
+  });
+
+  test('rejects a password longer than 72 UTF-8 bytes', async () => {
+    const email = 'password-too-long@test.com';
+    const response = await request(app).post('/api/auth/register').send({
+      ...TEST_USER,
+      email,
+      password: 'Ab1' + 'é'.repeat(35),
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.error.details['body.password']).toEqual(['Password cannot exceed 72 bytes']);
+    expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
+  });
+
   test('password without a letter is rejected', async () => {
     const res = await request(app).post('/api/auth/register').send({
       ...TEST_USER,
@@ -116,6 +138,16 @@ describe('POST /api/auth/register', () => {
 });
 
 describe('POST /api/auth/login', () => {
+  test('keeps existing accounts with long Unicode passwords able to sign in', async () => {
+    const email = 'legacy-password@test.com';
+    const password = 'Ab1' + 'é'.repeat(35);
+    await prisma.user.create({
+      data: { fullName: 'Legacy Student', email, passwordHash: await bcrypt.hash(password, 12) },
+    });
+    const response = await request(app).post('/api/auth/login').send({ email, password });
+    expect(response.status).toBe(200);
+  });
+
   test('returns CurrentUser and sets a session cookie', async () => {
     const res = await request(app).post('/api/auth/login').send({
       email: TEST_USER.email,

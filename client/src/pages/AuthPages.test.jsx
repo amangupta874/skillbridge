@@ -199,6 +199,18 @@ describe('Auth Pages', () => {
       expect(mockRegister).not.toHaveBeenCalled();
     });
 
+    it('shows the byte limit before submitting an overlength Unicode password', async () => {
+      render(<MemoryRouter><RegisterPage /></MemoryRouter>);
+
+      fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Bob Student' } });
+      fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'bob@college.edu' } });
+      fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'Ab1' + 'é'.repeat(35) } });
+      fireEvent.click(screen.getByRole('button', { name: /create account/i }));
+
+      expect(await screen.findByText('Password cannot exceed 72 bytes')).toBeInTheDocument();
+      expect(mockRegister).not.toHaveBeenCalled();
+    });
+
     it('maps duplicate email server conflict error to the email field', async () => {
       mockRegister.mockRejectedValueOnce(
         new ApiError({
