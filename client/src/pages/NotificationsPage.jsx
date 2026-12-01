@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import NotificationList from '../components/NotificationList.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Pagination from '../components/Pagination.jsx';
 import Spinner from '../components/Spinner.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
@@ -35,12 +36,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Notifications</h1>
-        <Button variant="secondary" loading={markAllRead.isPending} disabled={!notificationsQuery.data?.meta.total} onClick={() => markAllRead.mutate()}>
-          Mark all as read
-        </Button>
-      </header>
+      <PageHeader title="Notifications" action={<Button variant="secondary" loading={markAllRead.isPending} disabled={!notificationsQuery.data?.meta.total} onClick={() => markAllRead.mutate()}>Mark all as read</Button>} />
       <label htmlFor={unreadId} className="flex w-fit items-center gap-2 text-sm font-medium text-slate-700">
         <input id={unreadId} type="checkbox" checked={unreadOnly} onChange={toggleUnread} className="size-4 accent-indigo-600" />
         Unread only

@@ -10,6 +10,7 @@ import ErrorBanner from '../components/ErrorBanner.jsx';
 import Input from '../components/Input.jsx';
 import Select from '../components/Select.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Spinner from '../components/Spinner.jsx';
 import Textarea from '../components/Textarea.jsx';
 import { fieldErrorsFromApiError } from '../api/client.js';
@@ -137,7 +138,7 @@ export default function ProjectFormPage({ edit = false }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
         <Link to={edit ? `/projects/${id}` : '/projects'} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>{edit ? 'Back to project' : 'Back to projects'}</Link>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">{edit ? 'Edit project' : 'Create a project'}</h1>
+        <PageHeader className="mt-3" title={edit ? 'Edit project' : 'Create a project'} description={edit ? 'Update the project details and skills you need.' : 'Describe what you want to build and the skills you need.'} />
       </header>
       {lookupsQuery.error && <ErrorBanner error={lookupsQuery.error} onRetry={() => lookupsQuery.refetch()} />}
       {lookupsQuery.isLoading && <p role="status" className="text-sm text-slate-700">Loading categories…</p>}

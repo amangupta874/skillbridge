@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getSkillDemand } from '../api/analytics.js';
 import Card from '../components/Card.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Spinner from '../components/Spinner.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
@@ -74,12 +75,7 @@ export default function TrendsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Skill trends</h1>
-        <p className="mt-1 text-sm text-slate-700">
-          Up to 20 skills, ranked by how many open projects need them. Student counts come from profiles.
-        </p>
-      </header>
+      <PageHeader title="Skill trends" description="Up to 20 skills, ranked by how many open projects need them. Student counts come from profiles." />
       {skillDemandQuery.isPending && <Spinner />}
       {skillDemandQuery.isError && (
         <ErrorBanner error={skillDemandQuery.error} onRetry={() => skillDemandQuery.refetch()} />

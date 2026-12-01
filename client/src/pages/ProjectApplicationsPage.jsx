@@ -10,6 +10,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import Pagination from '../components/Pagination.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import SkillBadge from '../components/SkillBadge.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -72,9 +73,13 @@ export default function ProjectApplicationsPage() {
     <div className="space-y-6">
       <header>
         <Link to={`/projects/${id}`} className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>Back to project</Link>
-        <h1 tabIndex={-1} className="mt-3 text-2xl font-bold tracking-tight text-slate-900">Applications for {project.title}</h1>
-        <Link to={`/projects/${id}/matches`} className="mt-2 inline-block text-sm font-medium text-indigo-700 hover:underline">Find teammates</Link>
-        <p className="mt-2 text-sm text-slate-700">{project.seatsLeft} {project.seatsLeft === 1 ? 'seat' : 'seats'} left · {project.seatsTaken} of {project.maxTeamSize} filled</p>
+        <PageHeader
+          className="mt-3"
+          title={`Applications for ${project.title}`}
+          description={`${project.seatsLeft} ${project.seatsLeft === 1 ? 'seat' : 'seats'} left · ${project.seatsTaken} of ${project.maxTeamSize} filled`}
+          action={<Button to={`/projects/${id}/matches`} variant="secondary">Find teammates</Button>}
+          tabIndex={-1}
+        />
       </header>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications by status">
         {statusOptions.map(([value, label]) => (

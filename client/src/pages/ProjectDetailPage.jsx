@@ -12,6 +12,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Modal from '../components/Modal.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import SkillBadge from '../components/SkillBadge.jsx';
 import Textarea from '../components/Textarea.jsx';
 import Spinner from '../components/Spinner.jsx';
@@ -114,15 +115,12 @@ export default function ProjectDetailPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <Link to="/projects" className="text-sm font-medium text-indigo-700 hover:text-indigo-900"><span aria-hidden="true">← </span>Back to projects</Link>
       <Card>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-indigo-700">{project.category.name}</p>
-            <h1 tabIndex={-1} className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{project.title}</h1>
-          </div>
-          {project.myRole === 'OWNER' && (
-            <Button to={`/projects/${project.id}/edit`} variant="secondary">Edit</Button>
-          )}
-        </div>
+        <PageHeader
+          eyebrow={project.category.name}
+          title={project.title}
+          tabIndex={-1}
+          action={project.myRole === 'OWNER' && <Button to={`/projects/${project.id}/edit`} variant="secondary">Edit</Button>}
+        />
         <div className="mt-4 flex flex-wrap gap-2">
           <Badge variant={project.status}>{formatLabel(project.status)}</Badge>
           <Badge variant={project.difficulty}>{formatLabel(project.difficulty)}</Badge>

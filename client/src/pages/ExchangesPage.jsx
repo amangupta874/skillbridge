@@ -5,6 +5,7 @@ import { getExchanges, updateExchangeStatus } from '../api/exchanges.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 import ExchangeCard from '../components/ExchangeCard.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Select from '../components/Select.jsx';
 import Spinner from '../components/Spinner.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
@@ -50,10 +51,7 @@ export default function ExchangesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 tabIndex={-1} className="text-2xl font-bold text-slate-900">Skill exchanges</h1>
-        <p className="mt-1 text-sm text-slate-700">Manage requests to share and learn skills.</p>
-      </div>
+      <PageHeader title="Skill exchanges" description="Manage requests to share and learn skills." tabIndex={-1} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Exchange requests">
           {BOXES.map((tab) => <button key={tab.value} type="button" role="tab" aria-selected={box === tab.value} onClick={() => selectBox(tab.value)} className={`rounded-lg px-3 py-2 text-sm font-medium ${box === tab.value ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'}`}>{tab.label}</button>)}
