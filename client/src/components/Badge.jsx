@@ -9,26 +9,26 @@ export default function Badge({
 
   const colorStyles = {
     // Status colours
-    PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-    ACCEPTED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    OPEN: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    REJECTED: 'bg-red-50 text-red-700 border-red-200',
-    WITHDRAWN: 'bg-slate-100 text-slate-700 border-slate-200',
-    CANCELLED: 'bg-slate-100 text-slate-700 border-slate-200',
-    DRAFT: 'bg-slate-100 text-slate-700 border-slate-200',
-    ARCHIVED: 'bg-slate-100 text-slate-700 border-slate-200',
-    IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
-    COMPLETED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    PENDING: 'bg-warning-bg text-warning border-amber-200',
+    ACCEPTED: 'bg-success-bg text-success border-emerald-200',
+    OPEN: 'bg-success-bg text-success border-emerald-200',
+    REJECTED: 'bg-danger-bg text-danger border-red-200',
+    WITHDRAWN: 'bg-paper-soft text-ink-muted border-line',
+    CANCELLED: 'bg-paper-soft text-ink-muted border-line',
+    DRAFT: 'bg-paper-soft text-ink-muted border-line',
+    ARCHIVED: 'bg-paper-soft text-ink-muted border-line',
+    IN_PROGRESS: 'bg-info-bg text-info border-blue-200',
+    COMPLETED: 'bg-teal-pale text-teal-strong border-teal-300',
 
     // Skill level colours
-    BEGINNER: 'bg-slate-100 text-slate-700 border-slate-200',
-    INTERMEDIATE: 'bg-sky-50 text-sky-700 border-sky-200',
-    ADVANCED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    EXPERT: 'bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold',
+    BEGINNER: 'bg-paper-soft text-ink-muted border-line',
+    INTERMEDIATE: 'bg-info-bg text-info border-blue-200',
+    ADVANCED: 'bg-teal-pale text-teal-strong border-teal-300',
+    EXPERT: 'bg-success-bg text-success border-emerald-200 font-semibold',
 
     // Generic defaults
-    INFO: 'bg-sky-50 text-sky-700 border-sky-200',
-    DEFAULT: 'bg-slate-100 text-slate-700 border-slate-200',
+    INFO: 'bg-info-bg text-info border-blue-200',
+    DEFAULT: 'bg-paper-soft text-ink-muted border-line',
   };
 
   const sizeStyles = {
@@ -42,7 +42,7 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border font-medium ${style} ${sizeStyle} ${className}`}
+      className={`inline-flex items-center rounded border font-medium ${style} ${sizeStyle} ${className}`}
     >
       {children}
     </span>

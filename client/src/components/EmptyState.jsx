@@ -10,7 +10,7 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`rounded-lg border border-dashed border-slate-300 p-8 text-center bg-slate-50/50 ${className}`}
+      className={`rounded-lg border border-line p-8 text-center bg-white ${className}`}
     >
       <Heading className="text-base font-semibold text-slate-800">{title}</Heading>
       {description && (
