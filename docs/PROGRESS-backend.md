@@ -28,6 +28,14 @@ Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run ve
 - [x] D31 backend final checks — fresh-clone verification passed, latest main CI is green, the public repository is accessible, and live backend health/auth checks passed. Submit this documentation PR and the scheduled release-candidate tag after checks pass.
 
 ## Notes per task (files, tests added, manual checks, issues)
+### Final submission audit — 2026-12-02
+- **README**: Added a contents list, problem statement, architecture and folder summaries, frontend/backend/database descriptions, API reference link, prerequisites, environment example, setup and usage steps, current test totals, contributor responsibilities, and future improvements. Verified all local Markdown links resolve. No license section was added because the repository has no license file.
+- **Verification**: `npm run verify` passed against the separate `skillbridge_test` database: lint passed, 181 server tests passed, 117 client tests passed, and the Vite production build passed. The zsh command wrapper on the first attempt used a reserved variable name after verification had completed; the corrected second run exited cleanly.
+- **Local and live checks**: Local API health, frontend, and Vite `/api` proxy returned HTTP 200. Deployed API health returned HTTP 200 with `{ "data": { "status": "ok" } }`; deployed frontend and `/trends` deep link returned HTTP 200, and the downloaded production JS bundle contains the `/trends` route. Unauthenticated live analytics returned the expected 401. Prior two-account live workflows are recorded in the 2026-11-26 progress entry and 2026-11-30 frontend checklist; this audit did not run the authenticated trends flow on production.
+- **Repository checks**: `.env` and `.env.test` are ignored and untracked; only `.env.example` templates are tracked. Targeted high-confidence secret scan found zero matches. `npm audit` reported zero vulnerabilities. `README.md` local links: 35 checked, none missing.
+- **Cleanup**: No files deleted. The only untracked content is Google Stitch screen/design material; retained because it is project design and attribution material, not an obvious temporary prompt or secret.
+- **Limitations**: Did not create production records or exercise mutating flows on the live service. No production database backup was possible because production database credentials are unavailable in this workspace. No commit or push made, per request.
+
 ### Backend gaps completed — 2026-11-29
 - **Files created**: `server/src/modules/analytics/analytics.routes.js`, `analytics.schema.js`, `analytics.controller.js`, `analytics.service.js`, and `analytics.test.js`.
 - **Analytics endpoint**: Mounted authenticated `GET /api/analytics/skill-demand`, reading the existing `skill_demand_supply` view, ordering by open-project demand, limiting to 20 rows, and converting PostgreSQL counts to JSON numbers.
