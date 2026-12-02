@@ -6,6 +6,41 @@ Students can have a hard time finding project teammates with the skills they nee
 
 **API health:** [skillbridge-6dhg.onrender.com/api/health](https://skillbridge-6dhg.onrender.com/api/health)
 
+## Table of contents
+
+- [Overview](#overview)
+- [Problem statement](#problem-statement)
+- [Features](#features)
+- [Demo](#demo)
+- [Demo and screenshots](#demo-and-screenshots)
+- [Technology stack](#technology-stack)
+- [Architecture](#architecture)
+- [Folder structure](#folder-structure)
+- [Frontend](#frontend)
+- [Backend](#backend)
+- [Database](#database)
+- [API documentation](#api-documentation)
+- [Prerequisites](#prerequisites)
+- [Installation and setup](#installation-and-setup)
+- [Environment variables](#environment-variables)
+- [Run locally](#run-locally)
+- [How to use](#how-to-use)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Security decisions](#security-decisions)
+- [Contributors](#contributors)
+- [Future improvements](#future-improvements)
+- [Known limitations](#known-limitations)
+- [Acknowledgements and AI usage](#acknowledgements-and-ai-usage)
+
+## Overview
+
+SkillBridge is a student collaboration platform built as a two-student capstone for Advanced Programming and Data Engineering. It brings project discovery, teammate matching, team applications, and peer skill exchange into one place.
+
+## Problem statement
+
+Students may have difficulty finding teammates with the skills a project needs, or finding peers who can help them learn. SkillBridge lets students describe what they know and want to learn, find projects and people, and coordinate project teams and skill exchanges.
+
 ## Features
 
 - Student accounts with server-side sessions and editable profiles, skills, learning goals, interests, and links.
@@ -19,7 +54,7 @@ Students can have a hard time finding project teammates with the skills they nee
 - Dashboard shortcuts and recent notifications.
 - Skill trends showing open-project demand, skills students know, and skills they want to learn.
 
-## Technology
+## Technology stack
 
 Versions below are the package manifest ranges; Node and PostgreSQL versions are taken from the engine/CI configuration.
 
@@ -175,9 +210,46 @@ erDiagram
 
 Independent many-to-many facts are kept in junction tables such as `user_skills`, `user_interests`, and `project_skills`, rather than repeated in profile or project rows. This is the schema's 5NF-oriented decomposition: each table records one kind of fact and keys constrain duplicate relationships. Derived values are computed when needed: team size and seats, match scores, unread counts, and notification message/link text are not stored as snapshots.
 
-## Run locally
+## Folder structure
 
-Requirements: Node.js 22 and PostgreSQL 16, with `skillbridge_dev` and `skillbridge_test` databases available.
+```text
+client/src/api/          API client functions
+client/src/components/   Shared UI components
+client/src/context/      Authentication context
+client/src/layouts/      App and auth layouts
+client/src/pages/        Route pages
+client/src/schemas/      Client form schemas
+server/prisma/           Prisma schema, migrations, and seed scripts
+server/src/modules/      Feature routes, schemas, controllers, services, tests
+server/src/middleware/   Authentication, validation, origin, and error handling
+server/tests/            Shared server test helpers
+docs/                    API, deployment, design, and project documentation
+scripts/                 Local demonstration utilities
+```
+
+## Frontend
+
+The client is a React single-page application. React Router defines routes, TanStack Query loads and updates server data, Axios sends API requests with session credentials, and React Hook Form with Zod handles form input. Vite serves the local development app and builds the static production files.
+
+## Backend
+
+The API uses Express 5 and JavaScript ES modules. Feature modules cover authentication, users, skills and lookups, projects, applications, exchanges, matching, notifications, and skill demand analytics. Zod validates request data, services enforce authorization and business rules, and Prisma accesses PostgreSQL.
+
+## Database
+
+PostgreSQL stores student, skill, project, application, exchange, session, and notification records. Prisma schema and migrations are in `server/prisma/`. The `skill_demand_supply` view aggregates known skills, learning goals, and open-project demand. Team seats, match scores, unread counts, and notification message/link text are derived rather than stored as duplicate state.
+
+## API documentation
+
+See the [API reference](docs/api.md) for mounted endpoints, authentication, request fields, response shapes, and examples. The root API prefix is `/api`; the health check is `GET /api/health`.
+
+## Prerequisites
+
+- Node.js 22 or newer (CI uses Node.js 22)
+- PostgreSQL 16 with `skillbridge_dev` and `skillbridge_test` databases
+- Git and npm
+
+## Installation and setup
 
 ```sh
 git clone https://github.com/amangupta874/skillbridge.git
@@ -187,7 +259,42 @@ cp server/.env.example server/.env
 cp server/.env.test.example server/.env.test
 ```
 
-Set `DATABASE_URL` in `server/.env` to the development database and in `server/.env.test` to the separate test database. Keep both files private. Then run:
+Set `DATABASE_URL` in `server/.env` to the development database and in `server/.env.test` to the separate test database. Keep both files private.
+
+The API also requires `CLIENT_ORIGIN` in both files. For local use, set it to `http://localhost:5173`.
+
+## Environment variables
+
+The API reads `server/.env` for development and `server/.env.test` during tests. The client can use `client/.env` only when the API is on a different origin; the recommended local proxy and deployed Vercel rewrite leave `VITE_API_URL` empty.
+
+Example shape with local placeholders (never commit real credentials):
+
+```dotenv
+NODE_ENV=development
+PORT=4000
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/skillbridge_dev
+CLIENT_ORIGIN=http://localhost:5173
+SESSION_DAYS=7
+COOKIE_SAMESITE=lax
+LOG_LEVEL=info
+```
+
+For `server/.env.test`, use `NODE_ENV=test` and the separate `skillbridge_test` database. Do not run tests against production data.
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV` | `development`, `test`, or `production`; defaults to `development`. |
+| `PORT` | API listen port; defaults to `4000` locally. The host supplies it in production. |
+| `DATABASE_URL` | PostgreSQL connection string; required. Use a separate test database. |
+| `CLIENT_ORIGIN` | Exact frontend origin allowed by CORS and the state-changing request origin check; required. |
+| `SESSION_DAYS` | Session lifetime in days; defaults to `7`. |
+| `COOKIE_SAMESITE` | Session cookie policy (`lax`, `strict`, or `none`); defaults to `lax`. |
+| `LOG_LEVEL` | Pino log level; defaults to `info`. |
+| `VITE_API_URL` | Optional full API base ending in `/api`; leave empty to use the Vite or Vercel proxy. |
+
+## Run locally
+
+Apply the development migration, migrate the separate test database, and seed the development catalogue. Then start the frontend and API together:
 
 ```sh
 cd server
@@ -199,7 +306,7 @@ cd ..
 npm run dev
 ```
 
-The client runs at `http://localhost:5173` and the API at `http://localhost:4000`. In another terminal at the repository root, pass the test database URL before running the project quality gate. This ensures Prisma starts with the test database even when a test imports it before the API configuration loads.
+The client runs at `http://localhost:5173` and the API at `http://localhost:4000`. To run the project quality gate, pass the test database URL. This ensures Prisma starts with the test database even when a test imports it before the API configuration loads.
 
 ```sh
 test_database_url="$(env -u DATABASE_URL node --env-file=server/.env.test -p 'process.env.DATABASE_URL')"
@@ -209,26 +316,20 @@ unset test_database_url
 
 `verify` runs lint, server and client tests, and the client production build.
 
-## Environment variables
+## How to use
 
-The API reads `server/.env` for development and `server/.env.test` during tests. The client can use `client/.env` only when the API is on a different origin; the recommended local proxy and deployed Vercel rewrite leave `VITE_API_URL` empty.
-
-| Variable | Purpose |
-|---|---|
-| `NODE_ENV` | `development`, `test`, or `production`; defaults to `development`. |
-| `PORT` | API listen port; defaults to `4000` locally. The host supplies it in production. |
-| `DATABASE_URL` | PostgreSQL connection string; required. Use a separate test database. |
-| `CLIENT_ORIGIN` | Exact frontend origin allowed by CORS and the state-changing request origin check; required. |
-| `SESSION_DAYS` | Session lifetime in days; defaults to `7`. |
-| `COOKIE_SAMESITE` | Session cookie policy (`lax`, `strict`, or `none`); defaults to `lax`. |
-| `LOG_LEVEL` | Pino log level; defaults to `info`. |
-| `VITE_API_URL` | Optional full API base ending in `/api`, such as `https://api.example.com/api`. Leave it empty to use the Vite or Vercel proxy. |
+1. Register and complete your profile with skills, interests, and learning goals.
+2. Browse open projects or search for people by skill.
+3. Create a project or apply to join one. Project owners review applications and manage the team.
+4. View teammate suggestions for a project and compare their score breakdown and reasons.
+5. Send or respond to peer skill exchange requests, then follow updates in notifications.
+6. Review skill trends drawn from open-project demand and student profiles.
 
 ## Tests
 
 Server integration tests use Vitest, Supertest, and a real PostgreSQL test database. They cover routes, validation, authorization, state changes, notifications, and the simultaneous last-seat accept case. Client tests use Vitest and Testing Library. CI provisions PostgreSQL 16, generates the Prisma client, applies migrations, and runs `npm run verify` on pushes to `main` and pull requests.
 
-The verification run for this README revision found **177 server tests and 112 client tests (289 total)**; lint and the Vite production build also passed.
+The verification run for this audit found **181 server tests and 117 client tests (298 total)**; lint and the Vite production build also passed.
 
 ## Deployment
 
@@ -247,7 +348,7 @@ The frontend is hosted on Vercel, the Express service on Render, and PostgreSQL 
 
 See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the demo workflow and seeded accounts. The simultaneous last-seat scenario is available in [`scripts/concurrency-demo.mjs`](scripts/concurrency-demo.mjs); it expects the demo data and `API_URL` and `DEMO_PASSWORD` environment variables.
 
-## Screenshots
+## Demo and screenshots
 
 These screenshots use local demo records and the real API.
 
@@ -260,6 +361,27 @@ These screenshots use local demo records and the real API.
 | ![Skill trends table on desktop](docs/screenshots/skill-trends.png) | ![Skill trends stacked by skill on mobile](docs/screenshots/skill-trends-mobile.png) |
 
 The trends page uses the `skill_demand_supply` SQL view. The data engineering analysis is in [the query plan notes](docs/performance-notes.md).
+
+## Contributors
+
+**Frontend developer – teammate**
+
+- Frontend architecture and implementation
+- UI/UX, pages, and reusable components
+- Client-side functionality and integration with backend APIs
+
+**Backend developer – repository owner**
+
+- Backend architecture and implementation
+- API development and server-side business logic
+- PostgreSQL and Prisma data operations
+- Session authentication, authorization, validation, and error handling
+
+## Future improvements
+
+- Add password reset and email notifications.
+- Add an administrative role and moderation tools.
+- Continue improving accessibility and mobile usability based on user feedback.
 
 ## Known limitations
 

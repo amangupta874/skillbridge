@@ -1,6 +1,6 @@
 # PROGRESS (the agent updates this file at the end of every task and every day)
 
-Last verified: 2026-11-29, `npm run verify` PASS (177 server tests, 103 client tests, 280 total; lint and build passed). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
+Last verified: 2026-12-02, `npm run verify` PASS (181 server tests, 117 client tests, 298 total; lint and build passed against the separate test database). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
 
 Status: feature freeze, ready for Stage 2 evaluation.
 
@@ -31,7 +31,7 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 - 2026-11-29: At the human's request to complete remaining backend work after feature freeze, implemented the already-specified analytics endpoint and corrected two documented API mismatches. The `/trends` frontend page remains deferred.
 
 ## Known issues / risks
-- The submission branch includes `/trends` backed by authenticated `GET /api/analytics/skill-demand`. The current production client predates that branch.
+- `/trends` is present in the production frontend bundle and its deep link returned 200 on 2026-12-02. The authenticated trends data flow was not exercised in a logged-in production browser during this audit.
 - There is no password reset or email sending, and there is no admin role or admin panel.
 - Free hosting may sleep while idle.
 - The 2 December dependency update cleared the six previously reported npm audit entries. See `docs/security-notes.md`.
@@ -48,3 +48,5 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 2026-11-29: Render API redeployed from main commit `2b7cb42`; unauthenticated `GET /api/analytics/skill-demand` returned 401 as specified.
 
 2026-11-30: Verified the current production frontend in a two-account Chrome walkthrough and recorded client defects and their branch fixes in [the frontend checklist](today-checklist.md).
+
+2026-12-02: Final audit verification passed with 181 server tests, 117 client tests, lint, and production build. Local API, local frontend, and the Vite `/api` proxy each returned 200; deployed API health returned 200 (database-backed check), frontend and `/trends` deep link returned 200, `/trends` was present in the downloaded production bundle, and unauthenticated analytics returned 401. `npm audit` reported zero vulnerabilities, README local links all resolved, and a targeted high-confidence secret scan of tracked files found zero matches. No cleanup deletions were made; the only untracked content is the Google Stitch design source and screen captures, retained as design/attribution material. Production database backup remains unavailable because this workspace has no production database credentials.
