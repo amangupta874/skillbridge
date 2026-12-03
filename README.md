@@ -29,7 +29,7 @@ Students can have a hard time finding project teammates with the skills they nee
 - [Testing](#testing)
 - [Deployment](#deployment)
 - [Security decisions](#security-decisions)
-- [Contributors](#contributors)
+- [Core Engineering Team](#core-engineering-team)
 - [Future improvements](#future-improvements)
 - [Known limitations](#known-limitations)
 - [Acknowledgements and AI usage](#acknowledgements-and-ai-usage)
@@ -387,20 +387,12 @@ These screenshots use local demo records and the real API.
 
 The trends page uses the `skill_demand_supply` SQL view. The data engineering analysis is in [the query plan notes](docs/performance-notes.md).
 
-## Contributors
+## Core Engineering Team
 
-**Frontend developer – teammate**
-
-- Frontend architecture and implementation
-- UI/UX, pages, and reusable components
-- Client-side functionality and integration with backend APIs
-
-**Backend developer – repository owner**
-
-- Backend architecture and implementation
-- API development and server-side business logic
-- PostgreSQL and Prisma data operations
-- Session authentication, authorization, validation, and error handling
+| Contributor | Role | Scope and engineering contributions | GitHub profile |
+| --- | --- | --- | --- |
+| Prateek Gupta | Frontend developer · teammate | React and Vite client, page and component design, responsive UI, project and application workflows, API integration, and client tests. | [@prateeekbuilds](https://github.com/prateeekbuilds) |
+| Aman Gupta | Backend developer · project owner | Express API and feature services, session and GitHub OAuth authentication, Prisma and PostgreSQL schema and migrations, authorization and business rules, server integration tests, and deployment work. | [@amangupta874](https://github.com/amangupta874) |
 
 ## Future improvements
 
