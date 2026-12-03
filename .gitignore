@@ -7,5 +7,6 @@ coverage/
 !.env.test.example
 *.log
 .DS_Store
+docs/stitch_skillbridge_student_collaboration_platform/
 .vscode/
 .idea/
