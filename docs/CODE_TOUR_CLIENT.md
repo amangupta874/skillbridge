@@ -35,7 +35,7 @@ Project edit, application review and teammate matches each fetch project detail 
 
 | Route | Page and main components |
 | --- | --- |
-| `/login` | `LoginPage` takes email and password through shared `Input` and `Button` components, and displays general sign-in errors in `ErrorBanner`. |
+| `/login` | `LoginPage` takes email and password through shared `Input` and `Button` components, displays sign-in and OAuth errors in `ErrorBanner`, and removes `oauth_error` from the URL after reading it. |
 | `/register` | `RegisterPage` collects name, email and password through the same shared controls and uses the returned account to sign the student in. |
 | `/` | `DashboardPage` uses `DashboardSection` and `DashboardResults` to show recommendations, pending applications, incoming pending exchanges and owned projects. `RecommendedProjects` filters open-seat projects using the student's known skills, and `NotificationList` shows the five most recent notifications. |
 | `/users/:id` | `PublicProfilePage` uses cards and skill badges to show the student's bio, college, availability, skills, goals, interests and links to signed-in visitors. The visitor can edit their own profile or open `RequestExchangeDialog` on another student's profile. |
@@ -52,6 +52,8 @@ Project edit, application review and teammate matches each fetch project detail 
 | `/people` | `PeoplePage` searches by student name and filters by skill. Paginated cards show the student's college, top skills and profile link. |
 | `/notifications` | `NotificationsPage` offers an unread-only filter, pagination and Mark all as read. `NotificationList` shows the API's message and link with a relative timestamp and marks an unread item before navigating on a normal click. |
 | `/trends` | `TrendsPage` reads the top 20 skills from the analytics API. It displays open-project demand, known skills and learning goals in a table on desktop and stacked rows on mobile. |
+
+`OAuthButtons` calls `getOAuthProviders()` from `api/oauth.js`. When GitHub is enabled it renders a normal anchor to `/api/auth/oauth/github`, allowing the browser to follow the full GitHub authorization redirect. The same component appears on both auth pages.
 | `*` | `NotFoundPage` in `PlaceholderPage.jsx` renders the 404 heading and a home link. |
 
 ## Forms and server field errors
@@ -72,7 +74,7 @@ Project detail uses `myRole` to show owner links and selects owner status button
 
 ## Client tests
 
-Run `npm test --workspace client`. Vitest runs with jsdom and React Testing Library. Most route and feature tests use real React components, an in-memory router or the app router, and a real QueryClient where needed. They mock feature API functions with resolved data or rejected errors. Examples include project and lookup responses, applicant and exchange transitions, notification reads and counts, and profile and skill searches. App-level navigation tests mock the auth API. Isolated guard and auth-form tests mock `useAuth`, and several profile and dashboard tests also supply a mocked signed-in user.
+Run `npm test --workspace client`. Vitest runs with jsdom and React Testing Library. Most route and feature tests use real React components, an in-memory router or the app router, and a real QueryClient where needed. They mock feature API functions with resolved data or rejected errors. Examples include project and lookup responses, applicant and exchange transitions, notification reads and counts, and profile and skill searches. App-level navigation tests mock the auth API. OAuth client tests mock the provider-list response and check the enabled button and callback error messages. Isolated guard and auth-form tests mock `useAuth`, and several profile and dashboard tests also supply a mocked signed-in user.
 
 The tests cover route redirects and owner gating, validation and payloads, error mapping and retry, action visibility, URL filters, dashboard queries, notification reads, dialog keyboard behavior and the mobile menu. The `ApiError` tests construct errors directly to check the error shape and field mapping. The date tests use a fake clock to check relative timestamps. The stack smoke tests exercise the actual form resolver, router and query libraries with local inputs. The deployment-config test reads the real `vercel.json` and checks its rewrites. This suite exercises browser-side behavior under controlled inputs. Verifying cookie transport through the live proxy requires a browser and the deployed services.
 

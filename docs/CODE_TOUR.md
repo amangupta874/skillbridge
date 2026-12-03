@@ -16,6 +16,12 @@ The server is a JavaScript ES-module app built with Express 5 and Prisma 6. `ser
 - **Key files/functions:** `auth.routes.js` applies the rate limiter and authentication middleware; `auth.schema.js` validates credentials; `auth.controller.js` sets and clears the cookie; `auth.service.js` implements `register`, `login`, `logout`, and `sessionCookieOptions`.
 - **Design decision:** the browser receives a random session token, while the database stores only its SHA-256 hash. This lets the server expire or revoke sessions without exposing a stored bearer token.
 
+### GitHub OAuth — `server/src/modules/oauth/`
+
+- **Purpose:** start GitHub sign-in, verify the callback, and connect the GitHub identity to a SkillBridge account and session.
+- **Key files/functions:** `oauth.routes.js` registers the provider and callback with the auth rate limiter; `oauth.controller.js` implements `providers`, `start`, and `callback`; `oauth.state.js` creates and compares state; `github.provider.js` builds the GitHub URL, exchanges the code and reads the profile; `oauth.service.js:loginWithOAuthProfile` links or creates the user and creates a session in one transaction.
+- **Design decision:** only a verified primary email is used. The OAuth access token is not stored, and OAuth callback query strings are removed from request logs.
+
 ### Lookups — `server/src/modules/lookups/`
 
 - **Purpose:** return project categories, skill categories, interests, and colleges for forms.
@@ -72,7 +78,7 @@ The server is a JavaScript ES-module app built with Express 5 and Prisma 6. `ser
 
 ## Shared constraints and tests
 
-`server/prisma/schema.prisma` defines 18 relational tables and foreign keys. `server/prisma/extra-constraints.sql` adds PostgreSQL checks, a partial unique exchange index, the one-target notification check, and the `skill_demand_supply` view. The authenticated analytics route reads this view without storing derived counts.
+`server/prisma/schema.prisma` defines 19 relational tables and foreign keys. `server/prisma/extra-constraints.sql` adds PostgreSQL checks, a partial unique exchange index, the one-target notification check, and the `skill_demand_supply` view. The authenticated analytics route reads this view without storing derived counts.
 
 `server/tests/helpers.js` refuses to truncate a database URL that does not contain `test`, resets the integration-test tables, and provides helpers that register users through the real HTTP app. Server module tests use Supertest against PostgreSQL; `server/vitest.config.js` runs files serially because they share one test database. `scoreCandidate.test.js` and the `transitions.test.js` files exercise pure rules. Client tests use Vitest and Testing Library.
 

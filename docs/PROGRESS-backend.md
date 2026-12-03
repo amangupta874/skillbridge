@@ -1,5 +1,13 @@
 # PROGRESS: BACKEND person (only the backend person's agent edits this file)
 
+## GitHub OAuth follow-up — 2026-12-03
+
+- Added the `oauth_accounts` migration and applied it to the development and test databases.
+- Added GitHub Authorization Code login, transaction-based account linking/user creation/session creation, state-cookie checks, fixed callback errors, and the client button and login error messages.
+- Added server integration tests with stubbed `fetch`, state unit tests, and client API/component tests. `npm run verify` passed: 197 server tests, 123 client tests, lint, and build.
+- Manual check: `npm run dev` returned `GET /api/auth/oauth/providers` as `{ data: { github: false } }`; normal registration returned 201 and password login returned 200. The temporary manual account was deleted.
+- Real GitHub round trip not tested. It requires the GitHub OAuth app values to be entered in Render; steps are in `docs/DEPLOYMENT_RUNBOOK.md`.
+
 Tick a task when its "done when" in docs/10_DAILY_PLAN.md is met and `npm run verify` is green. Dates and tasks: docs/11_TEAM_SCHEDULE.md.
 
 - [x] Day 1 setup, repo, database, migration, seed, CI (plan D1)

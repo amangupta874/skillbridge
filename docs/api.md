@@ -4,7 +4,7 @@ This reference follows the mounted Express routes and their Zod schemas in `serv
 
 ## Shared rules
 
-- Every endpoint requires a valid `sid` session cookie except `GET /health`, `POST /auth/register`, and `POST /auth/login`.
+- Every endpoint requires a valid `sid` session cookie except `GET /health`, `POST /auth/register`, `POST /auth/login`, and the public OAuth routes listed below.
 - Authenticated browser requests include credentials. Requests that change state are checked against `CLIENT_ORIGIN` when they include an `Origin` header; a different origin returns 403 `FORBIDDEN`. Login and registration are rate limited.
 - Schemas validate request bodies, query strings, and path parameters. Object schemas strip unknown fields. Pagination defaults to `page=1`, `limit=12`; list limits are at most 50 unless a route below says otherwise.
 - A success response is `{ "data": value }`. A paginated list is `{ "data": [...], "meta": { "page", "limit", "total", "totalPages" } }`. `totalPages` is at least 1, including for an empty list.
@@ -20,6 +20,9 @@ This reference follows the mounted Express routes and their Zod schemas in `serv
 | `GET /health` | Public | None | `200 { data: { status: "ok" } }`; runs a database query | `500 INTERNAL_ERROR` if an unexpected database error occurs |
 | `POST /auth/register` | Public; rate limited | Body: `fullName` trimmed, 2–80 chars; `email` valid email; `password` 8–72 chars with a letter and digit | `201 { data: { id, email, fullName } }`; sets `sid` cookie | `400 VALIDATION_ERROR`, `409 DUPLICATE` for existing email, `429 RATE_LIMITED` |
 | `POST /auth/login` | Public; rate limited | Body: `email` valid email, `password` non-empty | `200 { data: { id, email, fullName } }`; sets `sid` cookie | `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` with the same `Invalid email or password` message for unknown email or wrong password, `429 RATE_LIMITED` |
+| `GET /auth/oauth/providers` | Public | None | `200 { data: { github: boolean } }`; indicates whether both GitHub OAuth settings are present | `500 INTERNAL_ERROR` only for an unexpected server error |
+| `GET /auth/oauth/:provider` | Public; rate limited | `provider` must be `github` | `302` to GitHub authorization; sets a ten-minute `oauth_state` cookie | `404 NOT_FOUND` for an unknown provider or when GitHub OAuth is disabled; `429 RATE_LIMITED` |
+| `GET /auth/oauth/:provider/callback` | Public; rate limited | GitHub redirects with `code` and `state`, or an `error` | Success: `302` to the client home and sets `sid`; failure: `302` to `/login?oauth_error=<fixed-code>` | Unknown/disabled provider is `404`; callback errors use `access_denied`, `invalid_state`, `no_verified_email`, or `provider_error` |
 | `POST /auth/logout` | Session required | No body | `204`; deletes the current session and clears `sid` | `401 UNAUTHORIZED` |
 | `GET /auth/me` | Session required | None | `200 { data: { id, email, fullName } }` | `401 UNAUTHORIZED` for absent or expired session |
 

@@ -1,6 +1,6 @@
 # 04. Database
 
-Source of truth: `server/prisma/schema.prisma` (18 tables, normalised to 5NF) plus `server/prisma/extra-constraints.sql`.
+Source of truth: `server/prisma/schema.prisma` (19 tables, normalised to 5NF) plus `server/prisma/extra-constraints.sql`.
 Do not add, rename or remove tables or columns without asking the human. The design document proves the normal forms; changes can break that proof.
 
 ## Tables
@@ -10,6 +10,7 @@ Do not add, rename or remove tables or columns without asking the human. The des
 | colleges, skill_categories, project_categories, interests | lookups | unique `name` |
 | user_links | GitHub / LinkedIn / portfolio / other | PK (user_id, link_type) |
 | sessions | server-side sessions | PK = SHA-256 hash of cookie token; `expires_at` |
+| oauth_accounts | external sign-in links | composite PK (`provider`, `provider_account_id`); user FK cascades on delete |
 | skills, skill_aliases | skill catalogue | alias is lower case and unique across all skills |
 | user_skills | skills a user knows + level | PK (user_id, skill_id) |
 | user_learning_goals, user_interests | what a user wants to learn / likes | PK (user_id, skill_id) / (user_id, interest_id) |
@@ -59,7 +60,7 @@ After any schema change: new migration with `npx prisma migrate dev --name <what
 some applications and exchanges. Demo password is read from an env var, never hard-coded in the repo's documentation.
 
 ## Indexes already in the schema
-users(email unique); sessions(user_id), (expires_at); projects(status, category_id), (owner_id); project_skills(skill_id); user_skills(skill_id);
+users(email unique); sessions(user_id), (expires_at); oauth_accounts(user_id); projects(status, category_id), (owner_id); project_skills(skill_id); user_skills(skill_id);
 user_learning_goals(skill_id); project_applications(project_id, status), (applicant_id); project_members(user_id);
 skill_exchanges(recipient_id, status), (sender_id, status); notifications(recipient_id, is_read, created_at).
 Day 29: run `EXPLAIN ANALYZE` on the project list and matching pre-filter queries, save the output in `docs/performance-notes.md` (used in the viva).

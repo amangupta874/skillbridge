@@ -34,10 +34,12 @@ This runbook deploys the API to Render, the database to Neon, and the frontend t
    | `NODE_VERSION` | `22` |
    | `NODE_ENV` | `production` |
    | `DATABASE_URL` | The Neon production connection string from above |
-| `CLIENT_ORIGIN` | Temporarily `http://localhost:5173` if Vercel is not deployed yet; replace it with the exact public Vercel URL (no trailing slash) afterward |
+   | `CLIENT_ORIGIN` | Temporarily `http://localhost:5173` if Vercel is not deployed yet; replace it with the exact public Vercel URL (no trailing slash) afterward |
    | `SESSION_DAYS` | `7` |
    | `COOKIE_SAMESITE` | `lax` |
    | `LOG_LEVEL` | `info` |
+   | `OAUTH_GITHUB_CLIENT_ID` | Optional GitHub OAuth app client ID |
+   | `OAUTH_GITHUB_CLIENT_SECRET` | Optional GitHub OAuth app secret; keep it only in Render environment settings |
 
    Render supplies `PORT` to the service. Do not set it manually.
 7. Create the service and wait for the first deploy. If Render reports a failed health check, open **Logs** and resolve that before deploying the frontend.
@@ -63,6 +65,12 @@ Do not run the seed against the local or test database by mistake. The seed only
 3. Use the Vite defaults: build command `npm run build`, output directory `dist`.
 4. Deploy, then copy the public Vercel URL.
 5. Return to Render, set `CLIENT_ORIGIN` to that exact URL, and redeploy the API. The frontend proxy keeps browser requests on the Vercel origin.
+
+## Enable GitHub sign-in
+
+1. Create a GitHub OAuth App and set its callback URL to `<CLIENT_ORIGIN>/api/auth/oauth/github/callback` (the exact public Vercel origin followed by this path).
+2. In Render, add `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` to the API service environment. OAuth is enabled only when both are set. Keep the secret in Render; do not add it to either `.env.example` file or the repository.
+3. Redeploy the API. `GET /api/auth/oauth/providers` should then return `{"data":{"github":true}}`; without either value it returns `false`.
 
 ## Check the live app
 
