@@ -1,10 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import LoginPage from './LoginPage.jsx';
 import RegisterPage from './RegisterPage.jsx';
 import * as AuthContextModule from '../context/AuthContext.jsx';
 import { ApiError } from '../api/client.js';
+import { getOAuthProviders } from '../api/oauth.js';
+import OAuthButtons from '../components/OAuthButtons.jsx';
+
+vi.mock('../api/oauth.js', () => ({ getOAuthProviders: vi.fn() }));
+
+function LocationProbe() {
+  const location = useLocation();
+  return <span data-testid="current-search">{location.search}</span>;
+}
 
 vi.mock('../context/AuthContext.jsx', () => ({
   useAuth: vi.fn(),
@@ -16,6 +25,24 @@ describe('Auth Pages', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getOAuthProviders.mockResolvedValue({ github: false });
+  });
+
+  describe('OAuthButtons', () => {
+    it('stays hidden when GitHub sign-in is disabled', async () => {
+      render(<MemoryRouter><OAuthButtons /></MemoryRouter>);
+      await waitFor(() => expect(getOAuthProviders).toHaveBeenCalled());
+      expect(screen.queryByRole('link', { name: 'Continue with GitHub' })).not.toBeInTheDocument();
+    });
+
+    it('shows a full-page GitHub link when enabled', async () => {
+      getOAuthProviders.mockResolvedValueOnce({ github: true });
+      render(<MemoryRouter><OAuthButtons /></MemoryRouter>);
+      const link = await screen.findByRole('link', { name: 'Continue with GitHub' });
+      expect(link).toHaveAttribute('href', '/api/auth/oauth/github');
+      expect(link.tagName).toBe('A');
+      expect(screen.getByText('or')).toBeInTheDocument();
+    });
   });
 
   describe('LoginPage', () => {
@@ -161,6 +188,21 @@ describe('Auth Pages', () => {
         });
         expect(screen.getByText('Dashboard Destination')).toBeInTheDocument();
       });
+    });
+
+    it.each([
+      ['access_denied', 'GitHub sign-in was cancelled. You can try again or use your email and password.'],
+      ['invalid_state', 'GitHub sign-in could not be verified. Please try again.'],
+      ['no_verified_email', 'GitHub did not share a verified email address. Verify an email with GitHub and try again.'],
+      ['provider_error', 'GitHub sign-in could not be completed. Please try again.'],
+    ])('shows the plain-language message for %s', async (code, message) => {
+      render(
+        <MemoryRouter initialEntries={[`/login?oauth_error=${code}`]}>
+          <><LoginPage /><LocationProbe /></>
+        </MemoryRouter>,
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      await waitFor(() => expect(screen.getByTestId('current-search')).toHaveTextContent(''));
     });
   });
 

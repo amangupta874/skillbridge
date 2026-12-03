@@ -8,6 +8,7 @@ import { fieldErrorsFromApiError } from '../api/client.js';
 import Input from '../components/Input.jsx';
 import Button from '../components/Button.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
+import OAuthButtons from '../components/OAuthButtons.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
 
 export default function RegisterPage() {
@@ -70,6 +71,8 @@ export default function RegisterPage() {
       </div>
 
       {serverError && <ErrorBanner error={serverError} onRetry={isSubmitting ? undefined : handleSubmit(onSubmit)} />}
+
+      <OAuthButtons />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input

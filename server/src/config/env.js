@@ -15,6 +15,8 @@ const envSchema = z.object({
   SESSION_DAYS: z.coerce.number().int().positive().default(7),
   COOKIE_SAMESITE: z.enum(['lax', 'none', 'strict']).default('lax'),
   LOG_LEVEL: z.string().default('info'),
+  OAUTH_GITHUB_CLIENT_ID: z.string().min(1).optional(),
+  OAUTH_GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

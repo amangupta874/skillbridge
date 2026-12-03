@@ -9,6 +9,7 @@ import { applicationsRoutes } from './modules/applications/applications.routes.j
 import { exchangesRoutes } from './modules/exchanges/exchanges.routes.js';
 import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
 import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
+import { oauthRoutes } from './modules/oauth/oauth.routes.js';
 
 export const apiRouter = express.Router();
 
@@ -18,6 +19,7 @@ apiRouter.get('/health', async (req, res) => {
 });
 
 apiRouter.use('/auth', authRoutes);
+apiRouter.use('/auth/oauth', oauthRoutes);
 apiRouter.use('/lookups', lookupsRoutes);
 apiRouter.use('/skills', skillsRoutes);
 apiRouter.use(applicationsRoutes);

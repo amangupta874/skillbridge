@@ -8,9 +8,9 @@ function toCurrentUser(user) {
   return { id: user.id, email: user.email, fullName: user.fullName };
 }
 
-async function createSession(userId) {
+export async function createSession(userId, database = prisma) {
   const rawToken = generateToken();
-  await prisma.session.create({
+  await database.session.create({
     data: {
       id: hashToken(rawToken),
       userId,

@@ -3,7 +3,7 @@ import { env } from '../src/config/env.js';
 import { prisma } from '../src/config/prisma.js';
 import { app } from '../src/app.js';
 
-const ALL_TABLES = ['notifications', 'skill_exchanges', 'project_members', 'project_applications', 'project_skills', 'projects',
+const ALL_TABLES = ['notifications', 'skill_exchanges', 'project_members', 'project_applications', 'project_skills', 'projects', 'oauth_accounts',
   'user_interests', 'user_learning_goals', 'user_skills', 'user_links', 'sessions', 'skill_aliases', 'skills', 'skill_categories',
   'interests', 'project_categories', 'users', 'colleges'];
 
