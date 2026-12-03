@@ -29,4 +29,4 @@ On 2026-11-29, scanned all reachable Git history for private-key PEM blocks, AWS
 
 ## Error responses and logs
 
-The Express error handler returns only the generic `INTERNAL_ERROR` body for unexpected failures. Its test checks that response JSON has no stack field or stack trace. The logger redacts cookie, authorization, set-cookie, and request password fields; `logger.test.js` verifies the configured logger options remove those values from output.
+The Express error handler returns only the generic `INTERNAL_ERROR` body for unexpected failures. Its test checks that response JSON has no stack field or stack trace. The logger redacts cookie, authorization, set-cookie, and request password fields; `logger.test.js` verifies the configured logger options remove those values from output. OAuth request logs also omit the query string on OAuth paths so callback codes and state values are not logged.

@@ -34,6 +34,9 @@ seatsTaken = 1 + member count; seatsLeft = maxTeamSize - seatsTaken; isFull = se
 | POST `/auth/login` (Public, rate limited) | `{ email, password }` | 200 `CurrentUser` + sets cookie | wrong email OR password = 401 "Invalid email or password" (same message) |
 | POST `/auth/logout` | none | 204, clears cookie | deletes the session row |
 | GET `/auth/me` | none | 200 `CurrentUser` | 401 if no/expired session |
+| GET `/auth/oauth/providers` (Public) | none | `{ data: { github: boolean } }` | reports whether GitHub OAuth is configured |
+| GET `/auth/oauth/:provider` (Public, rate limited) | `provider=github` | 302 redirect to GitHub | 404 for unknown provider or when OAuth is disabled; sets a ten-minute `oauth_state` cookie |
+| GET `/auth/oauth/:provider/callback` (Public, rate limited) | GitHub `code`, `state`, or `error` query | 302 to the client home or login page; success sets `sid` | state mismatch redirects with `invalid_state`; provider denial, missing verified email, or provider failure redirect with a short `oauth_error` code; 404 for unknown/disabled provider |
 
 ## Lookups, skills, users
 | Endpoint | Query / body | Response |

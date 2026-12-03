@@ -1,8 +1,8 @@
 # PROGRESS (the agent updates this file at the end of every task and every day)
 
-Last verified: 2026-12-02, `npm run verify` PASS (181 server tests, 117 client tests, 298 total; lint and build passed against the separate test database). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
+Last verified: 2026-12-03, `npm run verify` PASS (197 server tests, 123 client tests, 320 total; lint and build passed against the separate test database). Live URL: https://skillbridge-seven-tau.vercel.app        API URL: https://skillbridge-6dhg.onrender.com        Repo: https://github.com/amangupta874/skillbridge.git
 
-Status: feature freeze, ready for Stage 2 evaluation.
+Status: Stage 2 evaluation follow-up: GitHub OAuth is implemented on `feature/oauth-github`; it remains disabled until the Render OAuth settings are added.
 
 ## Status by day (tick when DONE per docs/10 "Done when")
 - [x] D1 setup, database, repository      - [ ] D2 auth backend              - [ ] D3 helpers, lookups, skills, client foundation
@@ -29,6 +29,7 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 
 ## Deviations from the docs (must be justified; ask the human first)
 - 2026-11-29: At the human's request to complete remaining backend work after feature freeze, implemented the already-specified analytics endpoint and corrected two documented API mismatches. The `/trends` frontend page remains deferred.
+- 2026-12-03: At the project owner's request, added GitHub OAuth login and its client button after the feature freeze. OAuth remains off until both GitHub settings are added to Render.
 
 ## Known issues / risks
 - `/trends` is present in the production frontend bundle and its deep link returned 200 on 2026-12-02. The authenticated trends data flow was not exercised in a logged-in production browser during this audit.
@@ -50,3 +51,5 @@ Day 8 projects backend completed on 2026-11-14. `npm run verify` passed with the
 2026-11-30: Verified the current production frontend in a two-account Chrome walkthrough and recorded client defects and their branch fixes in [the frontend checklist](today-checklist.md).
 
 2026-12-02: Final audit verification passed with 181 server tests, 117 client tests, lint, and production build. Local API, local frontend, and the Vite `/api` proxy each returned 200; deployed API health returned 200 (database-backed check), frontend and `/trends` deep link returned 200, `/trends` was present in the downloaded production bundle, and unauthenticated analytics returned 401. `npm audit` reported zero vulnerabilities, README local links all resolved, and a targeted high-confidence secret scan of tracked files found zero matches. No cleanup deletions were made; the only untracked content is the Google Stitch design source and screen captures, retained as design/attribution material. Production database backup remains unavailable because this workspace has no production database credentials.
+
+2026-12-03: GitHub OAuth follow-up -> `npm run verify` PASS (197 server tests, 123 client tests, lint, build); local `npm run dev` check returned providers `{data:{github:false}}`, register 201 and login 200. Temporary account removed. Real GitHub round trip awaits Render client credentials.

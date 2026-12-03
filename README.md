@@ -44,6 +44,7 @@ Students may have difficulty finding teammates with the skills a project needs, 
 ## Features
 
 - Student accounts with server-side sessions and editable profiles, skills, learning goals, interests, and links.
+- Password sign-in and optional GitHub OAuth sign-in, linked to the same student account and session.
 - Searchable skill catalogue with categories and aliases.
 - Project creation, editing, discovery filters, and project status changes.
 - Applications and team formation. Accepting an application locks the project row while checking capacity, so simultaneous accepts cannot take the same last seat.
@@ -79,7 +80,7 @@ flowchart LR
   Prisma --> PostgreSQL[(PostgreSQL 16 on Neon)]
 ```
 
-The database has 18 tables. This diagram shows the main columns and foreign-key relationships; `id` is the primary key unless a composite key is shown.
+The database has 19 tables. This diagram shows the main columns and foreign-key relationships; `id` is the primary key unless a composite key is shown.
 
 ```mermaid
 erDiagram
@@ -103,6 +104,12 @@ erDiagram
     string id PK
     string user_id FK
     datetime expires_at
+  }
+  OAUTH_ACCOUNTS {
+    string provider PK
+    string provider_account_id PK
+    string user_id FK
+    datetime created_at
   }
   SKILL_CATEGORIES {
     int id PK
@@ -181,6 +188,7 @@ erDiagram
   COLLEGES ||--o{ USERS : college
   USERS ||--o{ USER_LINKS : links
   USERS ||--o{ SESSIONS : sessions
+  USERS ||--o{ OAUTH_ACCOUNTS : external_accounts
   SKILL_CATEGORIES ||--o{ SKILLS : groups
   SKILLS ||--o{ SKILL_ALIASES : aliases
   USERS ||--o{ USER_SKILLS : knows
@@ -290,6 +298,8 @@ For `server/.env.test`, use `NODE_ENV=test` and the separate `skillbridge_test` 
 | `SESSION_DAYS` | Session lifetime in days; defaults to `7`. |
 | `COOKIE_SAMESITE` | Session cookie policy (`lax`, `strict`, or `none`); defaults to `lax`. |
 | `LOG_LEVEL` | Pino log level; defaults to `info`. |
+| `OAUTH_GITHUB_CLIENT_ID` | Optional GitHub OAuth app client ID. Set with the secret below to enable the GitHub button. |
+| `OAUTH_GITHUB_CLIENT_SECRET` | Optional GitHub OAuth app secret. Store it in the API host's private environment settings, never in source control. |
 | `VITE_API_URL` | Optional full API base ending in `/api`; leave empty to use the Vite or Vercel proxy. |
 
 ## Run locally
@@ -329,7 +339,7 @@ unset test_database_url
 
 Server integration tests use Vitest, Supertest, and a real PostgreSQL test database. They cover routes, validation, authorization, state changes, notifications, and the simultaneous last-seat accept case. Client tests use Vitest and Testing Library. CI provisions PostgreSQL 16, generates the Prisma client, applies migrations, and runs `npm run verify` on pushes to `main` and pull requests.
 
-The verification run for this audit found **181 server tests and 117 client tests (298 total)**; lint and the Vite production build also passed.
+The latest verification run found **197 server tests and 123 client tests (320 total)**; lint and the Vite production build also passed.
 
 ## Deployment
 
@@ -343,6 +353,7 @@ The frontend is hosted on Vercel, the Express service on Render, and PostgreSQL 
 - Zod validates request bodies, query strings, and parameters. Authenticated routes use session checks, and login/register requests are rate limited.
 - Helmet sets security headers, CORS is limited to `CLIENT_ORIGIN`, and state-changing browser requests with an `Origin` header are checked against that origin.
 - Pino redacts credentials and cookies from logs; public profiles do not include email addresses.
+- GitHub OAuth uses a random `state` value checked on callback, a server-only client secret, a server-to-server code exchange, and a short-lived state cookie. The access token is used to read the GitHub profile and is not stored. OAuth callbacks and starts are rate limited, only verified primary email is used, and provider error text is not returned in redirects. OAuth details and the code map are in [docs/OAUTH.md](docs/OAUTH.md).
 
 ## Demo
 

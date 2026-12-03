@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
@@ -8,7 +8,15 @@ import { fieldErrorsFromApiError } from '../api/client.js';
 import Input from '../components/Input.jsx';
 import Button from '../components/Button.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
+import OAuthButtons from '../components/OAuthButtons.jsx';
 import usePageTitle from '../utils/usePageTitle.js';
+
+const oauthErrorMessages = {
+  access_denied: 'GitHub sign-in was cancelled. You can try again or use your email and password.',
+  invalid_state: 'GitHub sign-in could not be verified. Please try again.',
+  no_verified_email: 'GitHub did not share a verified email address. Verify an email with GitHub and try again.',
+  provider_error: 'GitHub sign-in could not be completed. Please try again.',
+};
 
 export default function LoginPage() {
   usePageTitle('Sign in');
@@ -16,6 +24,16 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState(null);
+  const [oauthMessage, setOauthMessage] = useState(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const oauthError = params.get('oauth_error');
+    if (!oauthError) return;
+    setOauthMessage(oauthErrorMessages[oauthError] || null);
+    params.delete('oauth_error');
+    navigate({ pathname: location.pathname, search: params.toString() ? `?${params}` : '' }, { replace: true });
+  }, [location.pathname, location.search, navigate]);
 
   const {
     register,
@@ -78,6 +96,10 @@ export default function LoginPage() {
       )}
 
       {serverError && <ErrorBanner error={serverError} onRetry={isSubmitting ? undefined : handleSubmit(onSubmit)} />}
+
+      {oauthMessage && <ErrorBanner error={oauthMessage} />}
+
+      <OAuthButtons />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input

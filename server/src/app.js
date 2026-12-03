@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import pino from 'pino';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -19,6 +20,15 @@ app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(
   pinoHttp({
     logger,
+    serializers: {
+      req(req) {
+        const serialized = pino.stdSerializers.req(req);
+        if (req.url.startsWith('/api/auth/oauth/')) {
+          return { ...serialized, url: req.url.split('?')[0], query: {} };
+        }
+        return serialized;
+      },
+    },
     genReqId: (req, res) => {
       const requestId = req.headers['x-request-id'] || randomUUID();
       res.setHeader('X-Request-Id', requestId);
