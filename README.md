@@ -20,6 +20,7 @@ Students can have a hard time finding project teammates with the skills they nee
 - [Backend](#backend)
 - [Database](#database)
 - [API documentation](#api-documentation)
+- [Documentation](#documentation)
 - [Prerequisites](#prerequisites)
 - [Installation and setup](#installation-and-setup)
 - [Environment variables](#environment-variables)
@@ -250,6 +251,19 @@ PostgreSQL stores student, skill, project, application, exchange, session, and n
 ## API documentation
 
 See the [API reference](docs/api.md) for mounted endpoints, authentication, request fields, response shapes, and examples. The root API prefix is `/api`; the health check is `GET /api/health`.
+
+## Documentation
+
+- [API reference](docs/api.md) — endpoints, request fields, response shapes, and examples.
+- [OAuth 2.0 walkthrough](docs/OAUTH.md) — GitHub sign-in flow, configuration, and security decisions.
+- [Server code tour](docs/CODE_TOUR.md) and [client code tour](docs/CODE_TOUR_CLIENT.md) — module maps and implementation notes.
+- [Deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) — hosting configuration, release steps, and health checks.
+- [Demo script](docs/DEMO_SCRIPT.md) — prepared data and a walkthrough of the main workflows.
+- [Design system](docs/DESIGN_SYSTEM.md) — interface colors, typography, components, and layout rules.
+- [Security notes](docs/security-notes.md) — security review findings and dependency advisories.
+- [Performance notes](docs/performance-notes.md) — database query plans and performance observations.
+- [Stage 1 design document](docs/reference/SkillBridge_Stage1_Design_Document.pdf) — original project design, including the ER diagram and data-flow diagrams.
+- [Screenshots](docs/screenshots/) — screenshots of discovery, matching, and skill trends.
 
 ## Prerequisites
 
