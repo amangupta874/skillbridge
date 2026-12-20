@@ -27,6 +27,25 @@ describe('ProtectedRoute', () => {
     expect(screen.queryByText('Protected Content')).not.toBeInTheDocument();
   });
 
+  it('shows a waking-up message when the server is recovering from sleep', () => {
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: null,
+      isLoading: true,
+      isWakingServer: true,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <ProtectedRoute>
+          <div>Protected Content</div>
+        </ProtectedRoute>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: /waking up the server/i })).toBeInTheDocument();
+    expect(screen.getByText(/waking up from sleep/i)).toBeInTheDocument();
+  });
+
   it('redirects unauthenticated users to /login', () => {
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
       user: null,

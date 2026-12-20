@@ -5,7 +5,11 @@ import { onUnauthorized } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
+export function isTransientSessionError(error) {
+  return error?.status === 0 || (typeof error?.status === 'number' && error.status >= 500);
+}
+
+export function AuthProvider({ children, sessionRetryDelay = 3000 }) {
   const queryClient = useQueryClient();
   const [sessionExpired, setSessionExpired] = useState(false);
 
@@ -13,11 +17,13 @@ export function AuthProvider({ children }) {
     data: user = null,
     isLoading,
     error: sessionError,
+    failureCount,
     refetch,
   } = useQuery({
     queryKey: ['me'],
     queryFn: getCurrentUser,
-    retry: false,
+    retry: (count, error) => isTransientSessionError(error) && count < 3,
+    retryDelay: sessionRetryDelay,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -65,6 +71,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isLoading,
+    isWakingServer: isLoading && failureCount > 0,
     sessionError,
     sessionExpired,
     refetchUser: refetch,
