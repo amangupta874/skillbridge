@@ -21,6 +21,25 @@ export function onUnauthorized(handler) {
   unauthorizedHandler = handler;
 }
 
+export function fallbackErrorForStatus(status) {
+  if (status === 429) {
+    return {
+      code: 'RATE_LIMITED',
+      message: 'The server is temporarily busy waking up. Please wait a moment and try again.',
+    };
+  }
+  if (status >= 500) {
+    return {
+      code: 'SERVER_UNAVAILABLE',
+      message: 'The server is waking up or temporarily unavailable. Please wait a moment and try again.',
+    };
+  }
+  return {
+    code: 'NETWORK_ERROR',
+    message: 'Cannot reach the server. Check your connection and try again.',
+  };
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -35,11 +54,12 @@ api.interceptors.response.use(
       }
     }
 
+    const fallback = fallbackErrorForStatus(status);
     return Promise.reject(
       new ApiError({
         status,
-        code: body?.code ?? 'NETWORK_ERROR',
-        message: body?.message ?? 'Cannot reach the server. Check your connection and try again.',
+        code: body?.code ?? fallback.code,
+        message: body?.message ?? fallback.message,
         details: body?.details ?? {},
       }),
     );

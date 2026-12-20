@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ApiError, fieldErrorsFromApiError } from './client.js';
+import { ApiError, fallbackErrorForStatus, fieldErrorsFromApiError } from './client.js';
 
 describe('api client helpers', () => {
   it('instantiates ApiError with appropriate properties', () => {
@@ -40,6 +40,12 @@ describe('api client helpers', () => {
   it('handles empty or missing details gracefully', () => {
     expect(fieldErrorsFromApiError(null)).toEqual({});
     expect(fieldErrorsFromApiError({})).toEqual({});
+  });
+
+  it('maps plain-text proxy 429 and 5xx statuses to clear fallback messages', () => {
+    expect(fallbackErrorForStatus(429).code).toBe('RATE_LIMITED');
+    expect(fallbackErrorForStatus(504).code).toBe('SERVER_UNAVAILABLE');
+    expect(fallbackErrorForStatus(0).code).toBe('NETWORK_ERROR');
   });
 });
 
