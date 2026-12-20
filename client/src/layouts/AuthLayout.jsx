@@ -2,20 +2,21 @@ import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import campusPhoto from '../assets/campus-studio.jpg';
 import Brand from '../components/Brand.jsx';
-import ErrorBanner from '../components/ErrorBanner.jsx';
-import PageState from '../components/PageState.jsx';
-import Spinner from '../components/Spinner.jsx';
+import SessionCheckState from '../components/SessionCheckState.jsx';
 
 export default function AuthLayout() {
-  const { user, isLoading, sessionError, refetchUser } = useAuth();
+  const { user, isLoading, isWakingServer, sessionError, refetchUser } = useAuth();
   const location = useLocation();
 
   if (isLoading || (!user && sessionError)) {
     return (
       <main className="auth-session">
-        <PageState title="Checking your session">
-          {isLoading ? <Spinner size="lg" /> : <ErrorBanner error={sessionError} onRetry={refetchUser} />}
-        </PageState>
+        <SessionCheckState
+          isLoading={isLoading}
+          isWakingServer={isWakingServer}
+          sessionError={sessionError}
+          onRetry={refetchUser}
+        />
       </main>
     );
   }

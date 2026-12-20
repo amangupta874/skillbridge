@@ -1,0 +1,13 @@
+name: Keep API Awake
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render API health endpoint
+        run: curl -fsS --retry 1 --retry-delay 5 --max-time 60 https://skillbridge-6dhg.onrender.com/api/health

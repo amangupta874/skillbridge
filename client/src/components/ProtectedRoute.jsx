@@ -1,18 +1,19 @@
 import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import ErrorBanner from './ErrorBanner.jsx';
-import PageState from './PageState.jsx';
-import Spinner from './Spinner.jsx';
+import SessionCheckState from './SessionCheckState.jsx';
 
 export default function ProtectedRoute({ children }) {
-  const { user, isLoading, sessionError, sessionExpired, refetchUser } = useAuth();
+  const { user, isLoading, isWakingServer, sessionError, sessionExpired, refetchUser } = useAuth();
   const location = useLocation();
 
   if (isLoading || (!user && sessionError)) {
     return (
-      <PageState title="Checking your session">
-        {isLoading ? <Spinner size="lg" /> : <ErrorBanner error={sessionError} onRetry={refetchUser} />}
-      </PageState>
+      <SessionCheckState
+        isLoading={isLoading}
+        isWakingServer={isWakingServer}
+        sessionError={sessionError}
+        onRetry={refetchUser}
+      />
     );
   }
 
